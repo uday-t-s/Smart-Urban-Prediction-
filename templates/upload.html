@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard-hero"
+    style="margin-bottom:2rem; padding: 2.5rem; text-align: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--surface-border); box-shadow: var(--shadow-md);">
+    <div class="hero-inner">
+        <h1
+            style="font-size: 2.5rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+            Upload Zone Dataset
+        </h1>
+        <p class="lead" style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+            Update the system knowledge base with new CSV data.
+        </p>
+        <div style="margin-top:1.5rem;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="display:inline-flex; width:auto;">←
+                Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div style="width: 75vw; margin-left: 50%; transform: translateX(-50%); padding-bottom: 3rem;">
+
+    <!-- Upload Card -->
+    <div class="card"
+        style="margin-bottom: 2rem; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); box-shadow: var(--shadow-lg);">
+        <div class="card-header"
+            style="background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: center;">
+        </div>
+        <div class="card-body" style="padding: 3rem 2rem;">
+            <form method="POST" enctype="multipart/form-data"
+                style="display: flex; flex-direction: column; align-items: center; gap: 2rem;">
+
+                <div class="file-upload-wrapper"
+                    style="width: 100%; max-width: 500px; position: relative; text-align: center;">
+                    <input type="file" id="file" name="file" accept=".csv" required
+                        style="opacity: 0; position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2;"
+                        onchange="updateFileName(this)">
+
+                    <div class="file-drop-zone"
+                        style="padding: 2.5rem; border: 2px dashed var(--border); border-radius: 12px; background: rgba(0,0,0,0.02); transition: all 0.2s;">
+                        <p style="margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">Click to browse
+                            files</p>
+                        <p id="file-name-display" style="font-size: 0.9rem; color: var(--text-muted);">No file selected
+                        </p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="padding: 1rem 3rem; font-size: 1.1rem; border-radius: 50px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);">
+                    📤 Upload & Process Data
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Info / Preview Placeholder -->
+    <div class="card"
+        style="text-align: center; color: var(--text-muted); padding: 2rem; background: transparent; border: 1px dashed var(--border); box-shadow: none;">
+        <div style="margin-bottom: 1rem; font-size: 1.5rem; opacity: 0.5;">📊</div>
+        <h4>Data Preview</h4>
+        <p>A preview of the uploaded data will appear here after processing.</p>
+    </div>
+
+</div>
+
+<script>
+    function updateFileName(input) {
+        const display = document.getElementById('file-name-display');
+        const zone = document.querySelector('.file-drop-zone');
+        if (input.files && input.files.length > 0) {
+            display.textContent = input.files[0].name;
+            display.style.color = 'var(--primary)';
+            display.style.fontWeight = '600';
+            zone.style.borderColor = 'var(--primary)';
+            zone.style.background = 'rgba(37, 99, 235, 0.05)';
+        } else {
+            display.textContent = 'No file selected';
+            display.style.color = 'var(--text-muted)';
+            zone.style.borderColor = 'var(--border)';
+            zone.style.background = 'rgba(0,0,0,0.02)';
+        }
+    }
+</script>
+{% endblock %}

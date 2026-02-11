@@ -1,0 +1,181 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="section-header">
+    <h2>Analysis Analysis</h2>
+    <p style="color: var(--text-muted);">Forecast results for <strong>{{ zone }}</strong> in {{ year }}.</p>
+</div>
+
+<div class="container" style="max-width: 1100px;">
+    <div class="card" style="box-shadow: 0 6px 18px rgba(16,24,40,0.08); border: 1px solid rgba(16,24,40,0.06);">
+        <div
+            style="text-align: center; margin-bottom: 2rem; display: flex; justify-content: center; align-items: center; gap: 1rem;">
+            <h3 style="margin: 0; font-size: 1.5rem;">Predicted {{ label }}</h3>
+            <div style="font-size: 3rem; font-weight: 800; color: var(--primary); margin: 0;">
+                {{ prediction }}
+            </div>
+        </div>
+
+        <div class="graph-container"
+            style="margin-bottom: 2rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); padding: 1.5rem; background: var(--surface);">
+            <canvas id="predictionChart" style="width: 100%; height: 350px;"></canvas>
+        </div>
+
+        <!-- Quick summary card (risk and indicators) -->
+        <div class="card" style="margin-bottom:1.5rem; padding: 0; overflow: hidden;">
+            <div style="display:flex; align-items:stretch; gap:0;">
+                <!-- Left: Color accent and main score -->
+                <div
+                    style="background: linear-gradient(180deg, rgba(237, 88, 80, 0.95), rgba(220, 38, 38, 0.95)); color: #fff; width: 340px; padding: 22px 24px; display:flex; flex-direction:column; justify-content:center;">
+                    <div style="font-size:14px; opacity:0.95; font-weight:700; letter-spacing:0.2px;">{{ zone }} — {{
+                        year }}</div>
+                    <div style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+                        <div style="font-size:44px; font-weight:800; line-height:1;">{{ risk_score }}</div>
+                        <div style="font-size:16px; font-weight:700;">/100</div>
+                        {% if risk_score >= 75 %}
+                        <span
+                            style="margin-left:12px; background:#7f1d1d; color:#fff; padding:6px 10px; border-radius:999px; font-weight:700; font-size:13px;">High</span>
+                        {% elif risk_score >= 40 %}
+                        <span
+                            style="margin-left:12px; background:#a16207; color:#fff; padding:6px 10px; border-radius:999px; font-weight:700; font-size:13px;">Medium</span>
+                        {% else %}
+                        <span
+                            style="margin-left:12px; background:#065f46; color:#fff; padding:6px 10px; border-radius:999px; font-weight:700; font-size:13px;">Low</span>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top:10px; font-size:13px; opacity:0.95;">Overall Suitability Indicator</div>
+                </div>
+
+                <!-- Right: Detailed indicators -->
+                <div style="flex:1; padding:20px 26px; background:#fff;">
+                    <div style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                        <div
+                            style="flex:1; min-width:260px; padding:10px; border-radius:8px; background: linear-gradient(180deg, rgba(249,250,251,1), rgba(243,244,246,1));">
+                            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">🌫 Pollution Risk</div>
+                            <div style="font-size:18px; font-weight:700; color:#dc2626;">{{ pollution_risk }}</div>
+                            <div style="font-size:13px; color:var(--muted); margin-top:6px;">PM2.5: {{ pm25 }} µg/m³
+                            </div>
+                        </div>
+
+                        <div
+                            style="flex:1; min-width:260px; padding:10px; border-radius:8px; background: linear-gradient(180deg, rgba(249,250,251,1), rgba(243,244,246,1));">
+                            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">👥 Population Stress</div>
+                            <div style="font-size:18px; font-weight:700; color:#0ea5a4;">{{ population_stress }}</div>
+                            <div style="font-size:13px; color:var(--muted); margin-top:6px;">Population: {{ population
+                                }}</div>
+                        </div>
+
+                        <div
+                            style="flex:1; min-width:260px; padding:10px; border-radius:8px; background: linear-gradient(180deg, rgba(249,250,251,1), rgba(243,244,246,1));">
+                            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">🌿 Green Cover</div>
+                            <div style="font-size:18px; font-weight:700; color:#16a34a;">{{ green_cover }}</div>
+                            <div style="font-size:13px; color:var(--muted); margin-top:6px;">Green area: {{ green_area
+                                }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{{ url_for('download_pdf', zone=zone, year=year, mode=mode) }}" class="btn btn-secondary">
+                📄 Download Report (PDF)
+            </a>
+            <a href="{{ url_for('download_excel') }}" class="btn btn-secondary">
+                📊 Download Data (CSV)
+            </a>
+            <a href="{{ url_for('view_map', zone=zone) }}" class="btn btn-accent">
+                📍 View on Map
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                &larr; Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            const chartData = {{ chart_data| tojson
+        }};
+    if (!chartData) return;
+
+    const ctx = document.getElementById('predictionChart').getContext('2d');
+
+    // Generate styles: Blue for history, Red for prediction (last point)
+    const pointColors = chartData.values.map((_, i) =>
+        i === chartData.values.length - 1 ? '#ef4444' : '#2563eb' // Red for last, Blue for others
+    );
+    const pointRadii = chartData.values.map((_, i) =>
+        i === chartData.values.length - 1 ? 8 : 5 // Larger for prediction
+    );
+
+    // Gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
+    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: chartData.metric_label,
+                data: chartData.values,
+                borderColor: '#2563eb',
+                backgroundColor: gradient,
+                borderWidth: 3,
+                pointBackgroundColor: pointColors,
+                pointBorderColor: pointColors, // Matches fill for solid look
+                pointBorderWidth: 2,
+                pointRadius: pointRadii,
+                pointHoverRadius: 9,
+                pointHoverBackgroundColor: '#ef4444',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: true, position: 'top', labels: { font: { family: "'Inter', sans-serif" } } },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function (context) {
+                            let label = context.dataset.label || '';
+                            if (label) label += ': ';
+                            label += context.parsed.y.toLocaleString();
+                            if (context.dataIndex === context.dataset.data.length - 1) {
+                                return label + ' (Predicted)';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+        } catch (e) {
+        console.error("Chart init failed", e);
+    }
+    });
+</script>
+{% endblock %}

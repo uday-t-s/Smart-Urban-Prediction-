@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="section-header">
+    <h2>⚔ Multi-Zone Comparison</h2>
+    <p style="color: var(--text-muted);">Compare two zones to decide the best location for your goals.</p>
+</div>
+
+<div class="container" style="max-width: 600px;">
+    <div class="card">
+        <form action="{{ url_for('compare_zones') }}" method="post" style="display: grid; gap: 1.5rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="zone1">Zone A</label>
+                    <select name="zone1" id="zone1" required>
+                        {% for zone in zones %}
+                        <option value="{{ zone }}">{{ zone }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="zone2">Zone B</label>
+                    <select name="zone2" id="zone2" required>
+                        {% for zone in zones %}
+                        <option value="{{ zone }}">{{ zone }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="year">Forecast Year</label>
+                <input type="number" id="year" name="year" min="2024" max="2050" value="2025" required>
+            </div>
+
+            <div class="form-group">
+                <label for="comp_mode">Comparison Goal</label>
+                <select name="comp_mode" id="comp_mode">
+                    <option value="smart_city">Best for Smart City</option>
+                    <option value="industry">Best for Factory/Industry</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-accent" style="flex: 2;">🚀 Run Comparison</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Lalbagh Botanical Garden",
+    "image": "lalbagh.jpg",
+    "description": "A historic botanical garden with a glasshouse, centuries-old trees and seasonal flower shows. A peaceful green lung in the city."
+  },
+  {
+    "name": "Bangalore Palace",
+    "image": "bangalore_palace.jpg",
+    "description": "An opulent palace inspired by Windsor Castle, featuring Tudor-style architecture, woodcarvings and lush grounds."
+  },
+  {
+    "name": "Cubbon Park",
+    "image": "cubbon_park.jpg",
+    "description": "A large public park in the city center, popular for morning walks, boating and colonial-era buildings."
+  },
+  {
+    "name": "Vidhana Soudha",
+    "image": "vidhana_soudha.jpg",
+    "description": "The seat of the state legislature — an imposing neo-Dravidian building and an important civic landmark."
+  },
+  {
+    "name": "Commercial Street & Brigade Road",
+    "image": "brigade_road.jpg",
+    "description": "Bustling shopping streets known for street shopping, cafes and lively nightlife in central Bangalore."
+  },
+  {
+    "name": "Koramangala",
+    "image": "koramangala.jpg",
+    "description": "A vibrant neighborhood with startups, restaurants, pubs and a youthful atmosphere. Great for dining and co-working."
+  },
+  {
+    "name": "Whitefield",
+    "image": "whitefield.jpg",
+    "description": "A tech hub on the city's outskirts with IT parks, malls and growing residential neighborhoods."
+  },
+  {
+    "name": "Indiranagar",
+    "image": "indiranagar.jpg",
+    "description": "A trendy area known for boutique stores, microbreweries, restaurants and nightlife."
+  },
+  {
+    "name": "Jayanagar",
+    "image": "jayanagar.jpg",
+    "description": "A residential and commercial locality known for its parks, markets and traditional eateries."
+  }
+]

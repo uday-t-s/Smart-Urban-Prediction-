@@ -1,0 +1,372 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="dashboard-hero"
+    style="margin-bottom:2rem; padding: 2.5rem; text-align: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--surface-border); box-shadow: var(--shadow-md);">
+    <div class="hero-inner">
+        <h1
+            style="font-size: 2.5rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+            Urban Analysis — <strong>{{ zone }}</strong>
+        </h1>
+        <p class="lead" style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+            AI-driven feasibility and suitability projection for <strong>{{ year }}</strong>.
+        </p>
+        <div style="margin-top:1.5rem; display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="display:inline-flex; width:auto;">←
+                Dashboard</a>
+            <a href="{{ url_for('view_map', zone=zone) }}" class="btn btn-primary"
+                style="display:inline-flex; width:auto;">📍
+                Explore on Map</a>
+        </div>
+    </div>
+</div>
+
+<div style="width: 100%; max-width: 1400px; margin: 0 auto; padding-bottom: 3rem;">
+
+    <!-- Top Section: Verdict & USI -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+
+        <!-- Suitability Verdict Card -->
+        <div class="card"
+            style="padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; border-left: 6px solid {% if 'Highly' in verdict or verdict == 'Suitable' or verdict == 'Feasible' %}var(--success){% elif 'Moderately' in verdict %}#f59e0b{% else %}var(--danger){% endif %};">
+            <div>
+                <h2
+                    style="font-size: 2.2rem; color: {% if 'Highly' in verdict or verdict == 'Suitable' or verdict == 'Feasible' %}var(--success){% elif 'Moderately' in verdict %}#d97706{% else %}var(--danger){% endif %}; margin-top: 0; margin-bottom: 1.5rem; border: none;">
+                    {{ verdict }}
+                </h2>
+                <h4 style="margin-bottom: 0.8rem; color: var(--text-muted);">Key Analysis Drivers:</h4>
+                <ul style="padding-left: 1.5rem; color: var(--text-main); line-height: 1.6; font-size: 1.15rem;">
+                    {% for reason in reasons %}
+                    <li style="margin-bottom: 0.7rem;">{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if alternative_zones %}
+            <div
+                style="margin-top: 2rem; padding: 1.2rem; background: var(--surface-variant); border-radius: var(--radius-md); border: 1px dashed var(--border);">
+                <h5 style="margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                    💡 Recommended Alternatives:
+                </h5>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.8rem;">
+                    {% for alt in alternative_zones %}
+                    <a href="{{ url_for('view_map', zone=alt.zone) }}" class="pill"
+                        style="background: white; border: 1px solid var(--border); color: var(--text-main); text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 2rem; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.2s ease;">
+                        <strong style="font-weight: 700;">{{ alt.zone }}</strong>
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">
+                            ({% if usi_score %}USI: {{ alt.score }}{% else %}Score: {{ alt.score }}{% endif %})
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- USI Score Card -->
+        <div class="card"
+            style="padding: 2.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <p
+                style="text-transform: uppercase; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 1.5rem;">
+                {{ score_title if score_title else 'Urban Suitability Index' }}
+            </p>
+
+            <div
+                style="position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center;">
+                <!-- Gauge Outer (The colored progress ring) -->
+                <div style="position: absolute; width: 100%; height: 100%; border-radius: 50%; 
+                    background: conic-gradient(
+                        {% if usi_score >= 75 %}var(--success){% elif usi_score >= 40 %}#f59e0b{% else %}var(--danger){% endif %} {{ usi_score }}%, 
+                        var(--border) 0
+                    );">
+                </div>
+
+                <!-- Inner Circle (Creates the "ring" and matches card background) -->
+                <div style="position: absolute; width: 88%; height: 88%; border-radius: 50%; 
+                    background: var(--surface); display: flex; align-items: center; justify-content: center;">
+                    <!-- Subtle inner glow -->
+                    <div
+                        style="width: 100%; height: 100%; border-radius: 50%; background: color-mix(in srgb, {% if usi_score >= 75 %}var(--success){% elif usi_score >= 40 %}#f59e0b{% else %}var(--danger){% endif %}, transparent 97%);">
+                    </div>
+                </div>
+
+                <div style="text-align: center; z-index: 10;">
+                    <h2
+                        style="font-size: 3.5rem; color: {% if usi_score >= 75 %}var(--success){% elif usi_score >= 40 %}#d97706{% else %}var(--danger){% endif %}; margin: 0; border: none; line-height: 1;">
+                        {{ usi_score }}
+                    </h2>
+                    <span
+                        style="display: block; font-weight: 800; font-size: 1.1rem; color: var(--text-muted); margin-top: 5px; letter-spacing: 1px;">PERCENT</span>
+                </div>
+            </div>
+
+            <h3
+                style="margin-top: 2rem; font-size: 1.4rem; font-weight: 800; border: none; color: {% if usi_score >= 75 %}var(--success){% elif usi_score >= 40 %}#d97706{% else %}var(--danger){% endif %};">
+                {{ usi_cat }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- Recommendations & Insights Row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+
+        <!-- Action Plan -->
+        <div class="card" style="padding: 2rem; background: #fffbeb; border-color: #fef3c7;">
+            <h4
+                style="margin-top: 0; color: #92400e; display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem;">
+                🚀 Strategic Action Plan
+            </h4>
+            <div style="margin-top: 1rem; color: #92400e;">
+                {% for action in actions %}
+                <div style="display: flex; gap: 0.8rem; margin-bottom: 0.8rem; align-items: flex-start;">
+                    <span style="color: #f59e0b; font-size: 1.2rem;">▶</span>
+                    <span style="font-size: 1.15rem;">{{ action }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Historical Insights -->
+        <div class="card" style="padding: 2rem;">
+            <h4
+                style="margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem;">
+                📈 Growth Analysis
+            </h4>
+            <div style="margin-top: 1rem;">
+                {% for insight in growth_insights %}
+                <div style="display: flex; gap: 0.8rem; margin-bottom: 0.8rem; align-items: flex-start;">
+                    <span style="color: var(--primary); font-size: 1.2rem;">✓</span>
+                    <span style="color: var(--text-main); font-size: 1.15rem;">{{ insight }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Dashboard Section -->
+    <div style="margin-top: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
+            <h2 style="margin-bottom: 0.5rem; border: none;">📊 Interactive Analytics Dashboard</h2>
+
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem;">
+
+            <!-- Population Chart -->
+            <div class="card" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0;">Population Growth Trend</h4>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">EST. {{
+                        predictions['population'] | int }}</span>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="popChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Air Quality Chart -->
+            <div class="card" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0;">Air Quality (PM2.5) Projection</h4>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: #ef4444;">{{ predictions['pm25'] | round(1)
+                        }} µg/m³</span>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="airChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Green Cover Chart -->
+            <div class="card" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0;">Green Cover Analysis</h4>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: #22c55e;">{{ predictions['green_area'] |
+                        round(1) }}% AREA</span>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="greenChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Multi-Metric Overlay -->
+            <div class="card" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0;">Urban Stress Overlay (Normalized)</h4>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="overlayChart"></canvas>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
+                    Indicators are normalized for side-by-side visual trend comparison.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Row -->
+    <div style="margin-top: 4rem; text-align: center; display: flex; gap: 1.5rem; justify-content: center;">
+        <a href="{{ url_for('download_pdf', zone=zone, year=year, mode=report_mode) }}" class="btn btn-secondary"
+            style="width: auto; padding: 1rem 1.5rem;">
+            📄 Download Full Report (PDF)
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="width: auto; padding: 1rem 1.5rem;">
+            Dashboard Overview
+        </a>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const years = {{ chart_data.years | tojson
+    }};
+    const popData = {{ chart_data.population | tojson }};
+    const airData = {{ chart_data.pm25 | tojson }};
+    const greenData = {{ chart_data.green_area | tojson }};
+
+    // Common Chart Defaults
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                mode: 'index',
+                intersect: false,
+                padding: 12,
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                titleFont: { size: 14, weight: 'bold' },
+                bodyFont: { size: 13 }
+            }
+        },
+        scales: {
+            y: {
+                grid: { color: 'rgba(0,0,0,0.03)' },
+                ticks: { font: { size: 11 } },
+                beginAtZero: false
+            },
+            x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 } }
+            }
+        }
+    };
+
+    // Helper to generate point styles (Highlight last point)
+    const getPointStyle = (data, baseColor) => ({
+        pointBackgroundColor: data.map((_, i) => i === data.length - 1 ? '#ef4444' : baseColor),
+        pointBorderColor: data.map((_, i) => i === data.length - 1 ? '#ef4444' : baseColor),
+        pointRadius: data.map((_, i) => i === data.length - 1 ? 8 : 4),
+        pointHoverRadius: data.map((_, i) => i === data.length - 1 ? 10 : 7)
+    });
+
+    // 1. Population Trend
+    new Chart(document.getElementById('popChart'), {
+        type: 'line',
+        data: {
+            labels: years,
+            datasets: [{
+                label: 'Population',
+                data: popData,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                ...getPointStyle(popData, '#2563eb')
+            }]
+        },
+        options: commonOptions
+    });
+
+    // 2. Air Quality
+    new Chart(document.getElementById('airChart'), {
+        type: 'line',
+        data: {
+            labels: years,
+            datasets: [{
+                label: 'PM2.5 Index',
+                data: airData,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                ...getPointStyle(airData, '#7f1d1d')
+            }]
+        },
+        options: commonOptions
+    });
+
+    // 3. Green Cover
+    new Chart(document.getElementById('greenChart'), {
+        type: 'line',
+        data: {
+            labels: years,
+            datasets: [{
+                label: 'Green Cover %',
+                data: greenData,
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.05)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                ...getPointStyle(greenData, '#16a34a')
+            }]
+        },
+        options: commonOptions
+    });
+
+    // 4. Overly (Normalized)
+    const maxPop = Math.max(...popData);
+    const normPop = popData.map(v => (v / maxPop) * 100);
+
+    new Chart(document.getElementById('overlayChart'), {
+        type: 'line',
+        data: {
+            labels: years,
+            datasets: [
+                {
+                    label: 'Population Stress',
+                    data: normPop,
+                    borderColor: '#2563eb',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: normPop.map((_, i) => i === normPop.length - 1 ? 6 : 0),
+                    pointBackgroundColor: '#2563eb'
+                },
+                {
+                    label: 'Pollution Index',
+                    data: airData,
+                    borderColor: '#ef4444',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: airData.map((_, i) => i === airData.length - 1 ? 6 : 0),
+                    pointBackgroundColor: '#ef4444'
+                },
+                {
+                    label: 'Green Cover %',
+                    data: greenData,
+                    borderColor: '#22c55e',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: greenData.map((_, i) => i === greenData.length - 1 ? 6 : 0),
+                    pointBackgroundColor: '#22c55e'
+                }
+            ]
+        },
+        options: {
+            ...commonOptions,
+            plugins: {
+                ...commonOptions.plugins,
+                legend: { display: true, position: 'bottom', labels: { boxWidth: 12, padding: 15 } }
+            }
+        }
+    });
+    });
+</script>
+
+{% endblock %}

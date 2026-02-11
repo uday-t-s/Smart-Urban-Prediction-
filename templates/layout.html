@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Zone Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}?cache_bust=25">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('dashboard') }}" class="brand">UrbanForecast</a>
+            <ul class="nav-links">
+                {% if session.get('user_id') %}
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                {% if session.get('role') == 'admin' %}
+                <li><a href="{{ url_for('upload_file') }}">Upload Data</a></li>
+                <li><a href="{{ url_for('admin_zones') }}">Manage Zones</a></li>
+
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}">Logout ({{ session.get('username') }})</a></li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+                {% endif %}
+            </ul>
+            <div class="theme-controls" aria-hidden="false">
+                <button id="themeToggle" type="button" title="Toggle dark / light" class="btn-outline"
+                    style="padding:0.45rem 0.6rem;border-radius:6px;min-width:auto">🌙</button>
+                <button id="presentToggle" type="button" title="Enter presentation mode" class="btn-outline"
+                    style="margin-left:0.5rem;padding:0.45rem 0.6rem;border-radius:6px;min-width:auto">📽️</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container content">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+    {% block scripts %}
+    <script>
+        (function () {
+            try {
+                const themeToggle = document.getElementById('themeToggle');
+                const presentToggle = document.getElementById('presentToggle');
+                const root = document.documentElement;
+                const body = document.body;
+
+                function applyTheme(theme) {
+                    if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+                    else root.removeAttribute('data-theme');
+                    if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+                }
+
+                function applyPresent(on) {
+                    if (on) body.classList.add('present'); else body.classList.remove('present');
+                    if (presentToggle) {
+                        presentToggle.textContent = on ? '❎' : '📽️';
+                        presentToggle.title = on ? 'Exit presentation mode' : 'Enter presentation mode';
+                    }
+                }
+
+                const savedTheme = localStorage.getItem('uf_theme') || 'light';
+                const savedPresent = localStorage.getItem('uf_present') === '1';
+                applyTheme(savedTheme);
+                applyPresent(savedPresent);
+
+                if (themeToggle) {
+                    themeToggle.addEventListener('click', function () {
+                        const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                        const next = current === 'dark' ? 'light' : 'dark';
+                        applyTheme(next);
+                        localStorage.setItem('uf_theme', next);
+                    });
+                }
+
+                if (presentToggle) {
+                    presentToggle.addEventListener('click', function () {
+                        const on = !body.classList.contains('present');
+                        applyPresent(on);
+                        localStorage.setItem('uf_present', on ? '1' : '0');
+                    });
+                }
+
+            } catch (e) {
+                console.warn('Theme init failed', e);
+            }
+        })();
+    </script>
+    {% endblock %}
+    <!-- Fallback script: ensures theme/present toggles work even if child templates override the scripts block -->
+    <script>
+        (function () {
+            try {
+                const themeToggle = document.getElementById('themeToggle');
+                const presentToggle = document.getElementById('presentToggle');
+                const root = document.documentElement;
+                const body = document.body;
+                if (!themeToggle && !presentToggle) return;
+
+                function applyTheme(theme) {
+                    if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+                    else root.removeAttribute('data-theme');
+                    if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+                }
+
+                function applyPresent(on) {
+                    if (on) body.classList.add('present'); else body.classList.remove('present');
+                    if (presentToggle) {
+                        presentToggle.textContent = on ? '❎' : '📽️';
+                        presentToggle.title = on ? 'Exit presentation mode' : 'Enter presentation mode';
+                    }
+                }
+
+                const savedTheme = localStorage.getItem('uf_theme') || 'light';
+                const savedPresent = localStorage.getItem('uf_present') === '1';
+                applyTheme(savedTheme);
+                applyPresent(savedPresent);
+
+                if (themeToggle && !themeToggle._uf_bound) {
+                    themeToggle.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                        const next = current === 'dark' ? 'light' : 'dark';
+                        applyTheme(next);
+                        localStorage.setItem('uf_theme', next);
+                    });
+                    themeToggle._uf_bound = true;
+                }
+
+                if (presentToggle && !presentToggle._uf_bound) {
+                    presentToggle.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        const on = !body.classList.contains('present');
+                        applyPresent(on);
+                        localStorage.setItem('uf_present', on ? '1' : '0');
+                    });
+                    presentToggle._uf_bound = true;
+                }
+
+            } catch (err) {
+                console.warn('Theme fallback init error', err);
+            }
+        })();
+    </script>
+</body>
+
+</html>

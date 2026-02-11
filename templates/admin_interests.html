@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<!-- HERO HEADER -->
+<div class="dashboard-hero"
+  style="margin-bottom:2rem; padding: 2.5rem; text-align: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--surface-border); box-shadow: var(--shadow-md);">
+  <div class="hero-inner">
+    <h1
+      style="font-size: 2.5rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+      User Interests
+    </h1>
+    <p class="lead" style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+      Review and manage real estate interest submissions from users.
+    </p>
+    <div style="margin-top:1.5rem;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div style="max-width: 1200px; margin: 0 auto; padding-bottom: 3rem;">
+  <!-- CARD: LIST + ACTIONS -->
+  <div class="card">
+    <div class="card-header"
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <h3>📂 Submitted Interests</h3>
+      <div>
+        {% if interests and interests|length > 0 %}
+        <a href="{{ url_for('download_interests_pdf') }}" class="btn btn-outline">
+          ⬇ Download PDF Report
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      {% if interests and interests|length > 0 %}
+      <div style="overflow-x: auto;">
+        <table class="table" style="width:100%; border-collapse: collapse;">
+          <thead style="background:var(--surface); border-bottom:1px solid var(--border);">
+            <tr>
+              <th style="padding:1rem; text-align:left;">#</th>
+              <th style="padding:1rem; text-align:left;">User Details</th>
+              <th style="padding:1rem; text-align:left;">Contact</th>
+              <th style="padding:1rem; text-align:left;">Interest Area</th>
+              <th style="padding:1rem; text-align:left;">Message</th>
+              <th style="padding:1rem; text-align:left;">Date</th>
+              <th style="padding:1rem; text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in interests %}
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:1rem; color: var(--text-muted);">{{ loop.index }}</td>
+              <td style="padding:1rem;">
+                <div style="font-weight: 600;">{{ it.name }}</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">ID: {{ it.id }}</div>
+              </td>
+              <td style="padding:1rem;">
+                <div><a href="mailto:{{ it.email }}">{{ it.email }}</a></div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">{{ it.phone }}</div>
+              </td>
+              <td style="padding:1rem;">
+                <span
+                  style="background: rgba(37,99,235,0.1); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 0.9rem;">
+                  {{ it.area }}
+                </span>
+              </td>
+              <td style="padding:1rem; max-width: 250px; font-size: 0.95rem;">
+                {{ it.message }}
+              </td>
+              <td style="padding:1rem; font-size: 0.9rem; white-space: nowrap;">
+                {{ it.timestamp }}
+              </td>
+              <td style="padding:1rem; text-align:center;">
+                <form method="POST" style="display:inline;"
+                  onsubmit="return confirm('Delete this entry permanently?');">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="{{ it.id }}">
+                  <button class="btn btn-outline" type="submit"
+                    style="color: var(--danger); border-color: var(--danger); padding: 0.4rem 0.8rem;">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+        <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📭</div>
+        <p>No interest submissions found yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

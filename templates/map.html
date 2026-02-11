@@ -1,0 +1,223 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container">
+    <h2>Map View: {{ zone }}</h2>
+    <div class="card">
+        <div class="card-body">
+            <style>
+                .leaflet-container { width: 100%; height: 72vh; border-radius:6px; }
+                .map-toolbar { display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem; }
+                .map-controls { display:flex;gap:0.5rem;align-items:center; }
+            </style>
+
+            <div class="map-toolbar">
+                <div class="map-controls">
+                    <button id="btn-open-tab" class="btn btn-outline">Open in new tab</button>
+                    <button id="fullscreen-toggle" class="btn btn-accent">Enter Fullscreen</button>
+                </div>
+                <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <label for="layer-pop">Population</label><input type="checkbox" id="layer-pop" checked>
+                    <label for="layer-pm">Pollution</label><input type="checkbox" id="layer-pm" checked>
+                    <label for="layer-green">Green Cover</label><input type="checkbox" id="layer-green" checked>
+                    <label for="sim-year" style="margin-left:8px;">Simulate year</label>
+                    <select id="sim-year" style="padding:0.4rem;border-radius:6px;border:1px solid var(--border);">
+                        <option value="">Latest</option>
+                        <option value="2025">2025</option>
+                        <option value="2030">2030</option>
+                        <option value="2040">2040</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="leaflet-map" data-selected-zone="{{ zone }}"></div>
+
+            <div style="margin-top: 1rem; text-align:center;">
+                <a href="{{ url_for('dashboard') }}" class="btn" style="width: auto;">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function(){
+        // Leaflet interactive map implementation
+        (function(){
+            // create map container height
+            const mapEl = document.getElementById('leaflet-map');
+            if(!mapEl) return;
+            mapEl.style.height = window.innerHeight > 800 ? '72vh' : '60vh';
+
+            // load Leaflet CSS/JS dynamically
+            function loadScript(src){ return new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+            function loadCSS(href){ const l=document.createElement('link'); l.rel='stylesheet'; l.href=href; document.head.appendChild(l); }
+
+            loadCSS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+            Promise.all([
+                loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+            ]).then(initMap).catch(e=>{ console.error('Failed to load Leaflet', e); alert('Map failed to load.'); });
+
+            function initMap(){
+                const map = L.map('leaflet-map').setView([12.97,77.59], 11);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+                // layer groups
+                const popLayer = L.layerGroup().addTo(map);
+                const pmLayer = L.layerGroup().addTo(map);
+                const greenLayer = L.layerGroup().addTo(map);
+                const boundaryLayer = L.geoJSON(null, { style: styleBoundary }).addTo(map);
+
+                const layers = { 'Population': popLayer, 'Pollution': pmLayer, 'Green': greenLayer, 'Boundaries': boundaryLayer };
+                L.control.layers(null, layers, { collapsed: false }).addTo(map);
+
+                // fetch base zones and boundaries
+                const selectedZone = (document.getElementById('leaflet-map') && document.getElementById('leaflet-map').dataset.selectedZone) || '';
+                const markerIndex = {};
+                fetch('{{ url_for("api_map_zones") }}').then(r=>r.json()).then(data=>{
+                    if(!data.zones) return;
+                    data.zones.forEach(z=>{
+                        const marker = L.circleMarker([z.lat, z.lon], { radius:6, fillOpacity:0.8 });
+                        marker.bindTooltip(`<b>${z.zone}</b><br>Pop: ${z.population}<br>PM2.5: ${z.pm25}`);
+                        marker.on('click', (e)=>{ showNearbyPopup(map, e.latlng.lat, e.latlng.lng, z.zone); });
+                        marker.zoneName = z.zone;
+                        markerIndex[z.zone] = marker;
+                        popLayer.addLayer(marker);
+                        // duplicate for other layers with different styling
+                        const pm = L.circleMarker([z.lat, z.lon], { radius:6, color: getPmColor(z.pm25), fillOpacity:0.7 });
+                        pm.bindTooltip(`<b>${z.zone}</b><br>PM2.5: ${z.pm25}`);
+                        pm.on('click', (e)=>{ showNearbyPopup(map, e.latlng.lat, e.latlng.lng, z.zone); });
+                        pmLayer.addLayer(pm);
+
+                        const g = L.circleMarker([z.lat, z.lon], { radius:6, color: getGreenColor(z.green_area), fillOpacity:0.7 });
+                        g.bindTooltip(`<b>${z.zone}</b><br>Green: ${z.green_area}%`);
+                        g.on('click', (e)=>{ showNearbyPopup(map, e.latlng.lat, e.latlng.lng, z.zone); });
+                        greenLayer.addLayer(g);
+                    });
+
+                    // if a zone was requested, highlight its marker and pan/zoom
+                    if(selectedZone && markerIndex[selectedZone]){
+                        const m = markerIndex[selectedZone];
+                        m.setStyle({ radius: 10, color: '#ff9900', weight:2 });
+                        if(m.getLatLng){ map.setView(m.getLatLng(), 13); }
+                        if(m.openTooltip) m.openTooltip();
+                    }
+                }).catch(e=>{ console.warn('zones load failed', e); });
+
+                // try to load boundaries.geojson
+                fetch('{{ url_for("api_map_boundaries") }}').then(r=>{ if(r.ok) return r.json(); throw 'no geojson'; }).then(geo=>{
+                    boundaryLayer.addData(geo);
+                    boundaryLayer.eachLayer(function(layer){
+                        layer.on('click', function(e){
+                            const z = layer.feature.properties && (layer.feature.properties.zone || layer.feature.properties.name);
+                            const latlng = e.latlng || (layer.getBounds && layer.getBounds().getCenter());
+                            if(latlng){
+                                showNearbyPopup(map, latlng.lat, latlng.lng, z);
+                            }
+                        });
+                    });
+
+                    // highlight polygon if requested
+                    if(selectedZone){
+                        let found = false;
+                        boundaryLayer.eachLayer(function(layer){
+                            const z = layer.feature && layer.feature.properties && (layer.feature.properties.zone || layer.feature.properties.name);
+                            if(z && z.toLowerCase() === selectedZone.toLowerCase()){
+                                // emphasize
+                                layer.setStyle({ weight: 3, color: '#ff9900', fillOpacity: 0.35 });
+                                if(layer.getBounds) { map.fitBounds(layer.getBounds()); }
+                                found = true;
+                            }
+                        });
+                        // if polygon not found, fallback to marker highlight (marker handler above)
+                    }
+                }).catch(()=>{
+                    // boundaries not available; silently ignore
+                });
+
+                // Nearby popup helper: fetch /api/map/nearby and show popup + circle
+                function showNearbyPopup(map, lat, lon, zoneName){
+                    const yr = document.getElementById('sim-year')?.value || '';
+                    const url = '{{ url_for("api_map_nearby") }}' + `?lat=${lat}&lon=${lon}&radius=1000${yr?('&year='+yr):''}`;
+                    fetch(url).then(r=>r.json()).then(j=>{
+                        const metrics = j.metrics || {};
+                        const html = `<div style="min-width:220px;"><b>${zoneName||'Selection'}</b><br>`+
+                                     `Zones found: ${j.count}<br>`+
+                                     `Total pop: ${metrics.total_population || 0}<br>`+
+                                     `Avg PM2.5: ${metrics.avg_pm25 || 'N/A'}<br>`+
+                                     `Green cover: ${metrics.avg_green_area_pct || 'N/A'}%<br>`+
+                                     `<div style="margin-top:6px;text-align:center;"><button id="open-dashboard-btn" class="btn btn-accent">Open in Dashboard</button></div></div>`;
+                        const popup = L.popup({ maxWidth: 320 }).setLatLng([lat, lon]).setContent(html).openOn(map);
+                        // draw circle
+                        const circle = L.circle([lat, lon], { radius: 1000, color: '#2563eb', weight:1, fillOpacity:0.05 }).addTo(map);
+                        map.once('popupclose', function(){ map.removeLayer(circle); });
+                        // attach click for open-dashboard button using event delegation on popupopen
+                        setTimeout(()=>{
+                            const btn = document.getElementById('open-dashboard-btn');
+                            if(btn){ btn.addEventListener('click', function(){ window.location = '{{ url_for("dashboard") }}?zone=' + encodeURIComponent(zoneName || ''); }); }
+                        }, 50);
+                    }).catch(e=>{ alert('Failed to load nearby data'); console.warn(e); });
+                }
+
+                // layer toggles UI wiring
+                document.getElementById('layer-pop').addEventListener('change', function(e){ toggleLayer(popLayer, e.target.checked); });
+                document.getElementById('layer-pm').addEventListener('change', function(e){ toggleLayer(pmLayer, e.target.checked); });
+                document.getElementById('layer-green').addEventListener('change', function(e){ toggleLayer(greenLayer, e.target.checked); });
+
+                function toggleLayer(l, show){ if(show) map.addLayer(l); else map.removeLayer(l); }
+
+                function getPmColor(v){ if(v === undefined || v === null) return '#999'; if(v>100) return '#7f0000'; if(v>60) return '#ef4444'; if(v>35) return '#f97316'; return '#10b981'; }
+                function getGreenColor(v){ if(v === undefined || v === null) return '#999'; if(v>40) return '#065f46'; if(v>20) return '#16a34a'; return '#84cc16'; }
+
+                function styleBoundary(feature){
+                    // style by latest pm25 if present in properties, fallback color
+                    const p = (feature.properties && (feature.properties.pm25 || feature.properties.pred_pm25)) || 0;
+                    return { color: getPmColor(p), weight:1, fillOpacity:0.2 };
+                }
+
+                // simulation year change: fetch predicted metrics and recolor boundary layer + update markers
+                const simSel = document.getElementById('sim-year');
+                simSel.addEventListener('change', function(){
+                    const yr = simSel.value;
+                    if(!yr){ // reload original latest data
+                        location.reload();
+                        return;
+                    }
+                    fetch('{{ url_for("api_map_predictions") }}?year=' + yr).then(r=>r.json()).then(j=>{
+                        // recolor boundaries if present
+                        if(boundaryLayer && boundaryLayer.getLayers && boundaryLayer.getLayers().length>0){
+                            boundaryLayer.eachLayer(function(layer){
+                                const zname = layer.feature.properties && (layer.feature.properties.zone || layer.feature.properties.name);
+                                const pred = (j.predictions || []).find(x=>x.zone === zname);
+                                const pval = pred && pred.pred_pm25;
+                                layer.setStyle({ color: getPmColor(pval) });
+                            });
+                        }
+                        // update tooltip values on marker layers
+                        [popLayer, pmLayer, greenLayer].forEach(function(lg){
+                            lg.eachLayer(function(mk){
+                                const t = mk.getTooltip && mk.getTooltip();
+                                if(!t) return;
+                                // attempt to find zone from tooltip text and update displayed value
+                                // (simpler approach: reload page to get predicted markers; kept lightweight here)
+                            });
+                        });
+                    }).catch(e=>{ console.warn('pred fetch failed', e); });
+                });
+
+                // open in new tab button: open current view as standalone map (no controls preserved)
+                document.getElementById('btn-open-tab').addEventListener('click', function(){
+                    window.open(window.location.href, '_blank');
+                });
+
+                // fullscreen
+                const fsBtn = document.getElementById('fullscreen-toggle');
+                fsBtn.addEventListener('click', function(){
+                    if(!document.fullscreenElement) mapEl.requestFullscreen().catch(()=>{});
+                    else document.exitFullscreen().catch(()=>{});
+                });
+            }
+        })();
+    })();
+</script>
+{% endblock %}

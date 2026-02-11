@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_b493d61c3f383a51d33f1ab3217a04db {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdn.jsdelivr.net/gh/python-visualization/folium@main/folium/templates/leaflet_heat.min.js"></script>
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_b493d61c3f383a51d33f1ab3217a04db" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_b493d61c3f383a51d33f1ab3217a04db = L.map(
+                "map_b493d61c3f383a51d33f1ab3217a04db",
+                {
+                    center: [12.959465, 77.62706000000001],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 11,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_7b11e5cde6f4bfd21298090873ec66f0 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_7b11e5cde6f4bfd21298090873ec66f0.addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var marker_81ca378ff4b76e184c7617f4a8ea926e = L.marker(
+                [12.9698, 77.7499],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_d3d474534d1f78710e37a17c849b6d29 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_82336941a1707d96974a302207aff84c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a78b956c0df354639c02abd827f90d4b = $(`<div id="html_a78b956c0df354639c02abd827f90d4b" style="width: 100.0%; height: 100.0%;"><b>Whitefield</b><br>Pop: 148309<br>USI Score: 44.8 (High Risk)</div>`)[0];
+                popup_82336941a1707d96974a302207aff84c.setContent(html_a78b956c0df354639c02abd827f90d4b);
+            
+        
+
+        marker_81ca378ff4b76e184c7617f4a8ea926e.bindPopup(popup_82336941a1707d96974a302207aff84c)
+        ;
+
+        
+    
+    
+                marker_81ca378ff4b76e184c7617f4a8ea926e.setIcon(icon_d3d474534d1f78710e37a17c849b6d29);
+            
+    
+            var marker_67091d24c127fd2b30f75ab34aea0c72 = L.marker(
+                [12.9352, 77.6245],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_e1bef683ca18dede3095182c46514ae9 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_431f469d0097e5ed00b6a3c28b285459 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2cad2f6cebf0959d05de8938ec1151a0 = $(`<div id="html_2cad2f6cebf0959d05de8938ec1151a0" style="width: 100.0%; height: 100.0%;"><b>Koramangala</b><br>Pop: 137427<br>USI Score: 45.0 (High Risk)</div>`)[0];
+                popup_431f469d0097e5ed00b6a3c28b285459.setContent(html_2cad2f6cebf0959d05de8938ec1151a0);
+            
+        
+
+        marker_67091d24c127fd2b30f75ab34aea0c72.bindPopup(popup_431f469d0097e5ed00b6a3c28b285459)
+        ;
+
+        
+    
+    
+                marker_67091d24c127fd2b30f75ab34aea0c72.setIcon(icon_e1bef683ca18dede3095182c46514ae9);
+            
+    
+            var marker_d13eeb03e0d62cf5e35f4b7a62d6a32c = L.marker(
+                [12.9121, 77.6446],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_9163068b7a2c9c14ae2eb0715f6f7e05 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e6009f0543e96e74aa4b3d74cf9da78e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_89474b1e4d760b90d9cee3942f56e3f9 = $(`<div id="html_89474b1e4d760b90d9cee3942f56e3f9" style="width: 100.0%; height: 100.0%;"><b>HSR Layout</b><br>Pop: 161559<br>USI Score: 43.5 (High Risk)</div>`)[0];
+                popup_e6009f0543e96e74aa4b3d74cf9da78e.setContent(html_89474b1e4d760b90d9cee3942f56e3f9);
+            
+        
+
+        marker_d13eeb03e0d62cf5e35f4b7a62d6a32c.bindPopup(popup_e6009f0543e96e74aa4b3d74cf9da78e)
+        ;
+
+        
+    
+    
+                marker_d13eeb03e0d62cf5e35f4b7a62d6a32c.setIcon(icon_9163068b7a2c9c14ae2eb0715f6f7e05);
+            
+    
+            var marker_ee6b3cd21fb4db852100da7e1a12f3ce = L.marker(
+                [12.845, 77.6637],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_a2b141caf5d42b349d9d81bb35153846 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_21a187676599f525dbc63985e3127b51 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_eef0793492db0e4b055cb88a286fc861 = $(`<div id="html_eef0793492db0e4b055cb88a286fc861" style="width: 100.0%; height: 100.0%;"><b>Electronic City</b><br>Pop: 166136<br>USI Score: 39.3 (High Risk)</div>`)[0];
+                popup_21a187676599f525dbc63985e3127b51.setContent(html_eef0793492db0e4b055cb88a286fc861);
+            
+        
+
+        marker_ee6b3cd21fb4db852100da7e1a12f3ce.bindPopup(popup_21a187676599f525dbc63985e3127b51)
+        ;
+
+        
+    
+    
+                marker_ee6b3cd21fb4db852100da7e1a12f3ce.setIcon(icon_a2b141caf5d42b349d9d81bb35153846);
+            
+    
+            var marker_e5c038ac6121e42c332c3a98424afb9d = L.marker(
+                [12.925, 77.5938],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_e4b58313b2b8274a47f8e8393055a8f9 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_13a5cd3034ea52960f90341a00f430d8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_eb92bf5baf08722160929d6757c6b3a7 = $(`<div id="html_eb92bf5baf08722160929d6757c6b3a7" style="width: 100.0%; height: 100.0%;"><b>Jayanagar</b><br>Pop: 181064<br>USI Score: 44.6 (High Risk)</div>`)[0];
+                popup_13a5cd3034ea52960f90341a00f430d8.setContent(html_eb92bf5baf08722160929d6757c6b3a7);
+            
+        
+
+        marker_e5c038ac6121e42c332c3a98424afb9d.bindPopup(popup_13a5cd3034ea52960f90341a00f430d8)
+        ;
+
+        
+    
+    
+                marker_e5c038ac6121e42c332c3a98424afb9d.setIcon(icon_e4b58313b2b8274a47f8e8393055a8f9);
+            
+    
+            var marker_5aeb0e3119fc1363ca2e7f06d53267c1 = L.marker(
+                [12.9719, 77.6412],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_e1be193217eca79f4ba525301c8e2cd0 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_5c1c466452fe74bfe3ad73b0e2c14b0d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_92771f1c9f3f824046c0716b8fdd039f = $(`<div id="html_92771f1c9f3f824046c0716b8fdd039f" style="width: 100.0%; height: 100.0%;"><b>Indiranagar</b><br>Pop: 144553<br>USI Score: 44.7 (High Risk)</div>`)[0];
+                popup_5c1c466452fe74bfe3ad73b0e2c14b0d.setContent(html_92771f1c9f3f824046c0716b8fdd039f);
+            
+        
+
+        marker_5aeb0e3119fc1363ca2e7f06d53267c1.bindPopup(popup_5c1c466452fe74bfe3ad73b0e2c14b0d)
+        ;
+
+        
+    
+    
+                marker_5aeb0e3119fc1363ca2e7f06d53267c1.setIcon(icon_e1be193217eca79f4ba525301c8e2cd0);
+            
+    
+            var marker_ed1317742dc61458e3810442f4626450 = L.marker(
+                [12.956, 77.7011],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_cbadb044de12bb0caa22b4fbf7f53059 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_b5ea60d4bd05d2cdae31f408c3088f9d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f12ae6772ed0259217649f7e432d01f5 = $(`<div id="html_f12ae6772ed0259217649f7e432d01f5" style="width: 100.0%; height: 100.0%;"><b>Marathahalli</b><br>Pop: 174345<br>USI Score: 38.5 (High Risk)</div>`)[0];
+                popup_b5ea60d4bd05d2cdae31f408c3088f9d.setContent(html_f12ae6772ed0259217649f7e432d01f5);
+            
+        
+
+        marker_ed1317742dc61458e3810442f4626450.bindPopup(popup_b5ea60d4bd05d2cdae31f408c3088f9d)
+        ;
+
+        
+    
+    
+                marker_ed1317742dc61458e3810442f4626450.setIcon(icon_cbadb044de12bb0caa22b4fbf7f53059);
+            
+    
+            var marker_3632af8948ebbd43fde4d2faf81b8198 = L.marker(
+                [13.035, 77.597],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_675058aba450c5a1d6267f394c13ece9 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_91922a9d9055f19ec019bd2a284377ed = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_411258175e01a2c5cb94c07405c60308 = $(`<div id="html_411258175e01a2c5cb94c07405c60308" style="width: 100.0%; height: 100.0%;"><b>Hebbal</b><br>Pop: 181459<br>USI Score: 43.3 (High Risk)</div>`)[0];
+                popup_91922a9d9055f19ec019bd2a284377ed.setContent(html_411258175e01a2c5cb94c07405c60308);
+            
+        
+
+        marker_3632af8948ebbd43fde4d2faf81b8198.bindPopup(popup_91922a9d9055f19ec019bd2a284377ed)
+        ;
+
+        
+    
+    
+                marker_3632af8948ebbd43fde4d2faf81b8198.setIcon(icon_675058aba450c5a1d6267f394c13ece9);
+            
+    
+            var marker_3d7d0015a280f431a5f7e30c928b7beb = L.marker(
+                [13.085, 77.5946],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_d5e53ed5ddaea35ec4e1daf10e1cb3e3 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_9c4866194530f6965c56573e0d6f5f7b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3f2d22f2b34a19cb5071605693b168c4 = $(`<div id="html_3f2d22f2b34a19cb5071605693b168c4" style="width: 100.0%; height: 100.0%;"><b>Yelahanka</b><br>Pop: 140372<br>USI Score: 48.9 (High Risk)</div>`)[0];
+                popup_9c4866194530f6965c56573e0d6f5f7b.setContent(html_3f2d22f2b34a19cb5071605693b168c4);
+            
+        
+
+        marker_3d7d0015a280f431a5f7e30c928b7beb.bindPopup(popup_9c4866194530f6965c56573e0d6f5f7b)
+        ;
+
+        
+    
+    
+                marker_3d7d0015a280f431a5f7e30c928b7beb.setIcon(icon_d5e53ed5ddaea35ec4e1daf10e1cb3e3);
+            
+    
+            var marker_73b06ae053ca960f90d45599626632b5 = L.marker(
+                [12.9756, 77.605],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_ef76bd40c2ae38a5fefa88a664aa3bc4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_4308795296ef83c643f0d86e28cc698b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c79df41b1368230fe004d061a036aa94 = $(`<div id="html_c79df41b1368230fe004d061a036aa94" style="width: 100.0%; height: 100.0%;"><b>MG Road</b><br>Pop: 172794<br>USI Score: 46.9 (High Risk)</div>`)[0];
+                popup_4308795296ef83c643f0d86e28cc698b.setContent(html_c79df41b1368230fe004d061a036aa94);
+            
+        
+
+        marker_73b06ae053ca960f90d45599626632b5.bindPopup(popup_4308795296ef83c643f0d86e28cc698b)
+        ;
+
+        
+    
+    
+                marker_73b06ae053ca960f90d45599626632b5.setIcon(icon_ef76bd40c2ae38a5fefa88a664aa3bc4);
+            
+    
+            var marker_636046396a561d94febd35c40a65f0dc = L.marker(
+                [13.0033, 77.695],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_fca69ecfa689d953e6b8187ca06928ff = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_7f4c9c85597bb55ef40c132265efb4d8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_29b2888ceb94565a2e71b5f9b6fa3f9e = $(`<div id="html_29b2888ceb94565a2e71b5f9b6fa3f9e" style="width: 100.0%; height: 100.0%;"><b>KR Puram</b><br>Pop: 163001<br>USI Score: 45.3 (High Risk)</div>`)[0];
+                popup_7f4c9c85597bb55ef40c132265efb4d8.setContent(html_29b2888ceb94565a2e71b5f9b6fa3f9e);
+            
+        
+
+        marker_636046396a561d94febd35c40a65f0dc.bindPopup(popup_7f4c9c85597bb55ef40c132265efb4d8)
+        ;
+
+        
+    
+    
+                marker_636046396a561d94febd35c40a65f0dc.setIcon(icon_fca69ecfa689d953e6b8187ca06928ff);
+            
+    
+            var marker_d19c669daa7936ec4855c76d878aa1f7 = L.marker(
+                [12.9251, 77.5465],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_00b44e48bfce58b14b1804ef40092a8d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_7e0627da264b9d279a7f9487c5026513 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3f6a29cc8a6b093409ce3a5c8787027d = $(`<div id="html_3f6a29cc8a6b093409ce3a5c8787027d" style="width: 100.0%; height: 100.0%;"><b>Banashankari</b><br>Pop: 153931<br>USI Score: 43.5 (High Risk)</div>`)[0];
+                popup_7e0627da264b9d279a7f9487c5026513.setContent(html_3f6a29cc8a6b093409ce3a5c8787027d);
+            
+        
+
+        marker_d19c669daa7936ec4855c76d878aa1f7.bindPopup(popup_7e0627da264b9d279a7f9487c5026513)
+        ;
+
+        
+    
+    
+                marker_d19c669daa7936ec4855c76d878aa1f7.setIcon(icon_00b44e48bfce58b14b1804ef40092a8d);
+            
+    
+            var marker_2fdfe201e6b766b186b13ecb0c194e30 = L.marker(
+                [13.0285, 77.5917],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_4b91f416d756c0e29a96d996c081234f = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_9f9e46045f4c30a44dd85baf3ba3f21b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_d831b037d700482375e5ac0decb807ab = $(`<div id="html_d831b037d700482375e5ac0decb807ab" style="width: 100.0%; height: 100.0%;"><b>RT Nagar</b><br>Pop: 172593<br>USI Score: 45.5 (High Risk)</div>`)[0];
+                popup_9f9e46045f4c30a44dd85baf3ba3f21b.setContent(html_d831b037d700482375e5ac0decb807ab);
+            
+        
+
+        marker_2fdfe201e6b766b186b13ecb0c194e30.bindPopup(popup_9f9e46045f4c30a44dd85baf3ba3f21b)
+        ;
+
+        
+    
+    
+                marker_2fdfe201e6b766b186b13ecb0c194e30.setIcon(icon_4b91f416d756c0e29a96d996c081234f);
+            
+    
+            var marker_6005c98054a7ba5a43832fda039fd75e = L.marker(
+                [12.9351, 77.6766],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_4de8803d0f2169de0e2b6a76d5edb8d4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_b54cbcc2e3593a782b351324e6aee70e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4f5155f4a3efe57d20a2567f075c77ae = $(`<div id="html_4f5155f4a3efe57d20a2567f075c77ae" style="width: 100.0%; height: 100.0%;"><b>Bellandur</b><br>Pop: 147148<br>USI Score: 43.4 (High Risk)</div>`)[0];
+                popup_b54cbcc2e3593a782b351324e6aee70e.setContent(html_4f5155f4a3efe57d20a2567f075c77ae);
+            
+        
+
+        marker_6005c98054a7ba5a43832fda039fd75e.bindPopup(popup_b54cbcc2e3593a782b351324e6aee70e)
+        ;
+
+        
+    
+    
+                marker_6005c98054a7ba5a43832fda039fd75e.setIcon(icon_4de8803d0f2169de0e2b6a76d5edb8d4);
+            
+    
+            var marker_4f2949a35ffb201b227c214e8d3a3199 = L.marker(
+                [12.9166, 77.6101],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_799b8e707b30d4e049f2401b09f34620 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_23cdfff3f43ed5e8f4dc296ff354a047 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_34b3b31ecc97612d256989beed72208b = $(`<div id="html_34b3b31ecc97612d256989beed72208b" style="width: 100.0%; height: 100.0%;"><b>BTM Layout</b><br>Pop: 158615<br>USI Score: 40.5 (High Risk)</div>`)[0];
+                popup_23cdfff3f43ed5e8f4dc296ff354a047.setContent(html_34b3b31ecc97612d256989beed72208b);
+            
+        
+
+        marker_4f2949a35ffb201b227c214e8d3a3199.bindPopup(popup_23cdfff3f43ed5e8f4dc296ff354a047)
+        ;
+
+        
+    
+    
+                marker_4f2949a35ffb201b227c214e8d3a3199.setIcon(icon_799b8e707b30d4e049f2401b09f34620);
+            
+    
+            var marker_ea9966b0b85474316eae191988b45dd2 = L.marker(
+                [12.9416, 77.5737],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_caa468ec8fa6a9666ea727c3c5ff2433 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_1a59bd8969d2c78877948f6ff5ceb5bf = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_95ff9b6066408390ebe8a026918d6fdb = $(`<div id="html_95ff9b6066408390ebe8a026918d6fdb" style="width: 100.0%; height: 100.0%;"><b>Basavanagudi</b><br>Pop: 179626<br>USI Score: 48.2 (High Risk)</div>`)[0];
+                popup_1a59bd8969d2c78877948f6ff5ceb5bf.setContent(html_95ff9b6066408390ebe8a026918d6fdb);
+            
+        
+
+        marker_ea9966b0b85474316eae191988b45dd2.bindPopup(popup_1a59bd8969d2c78877948f6ff5ceb5bf)
+        ;
+
+        
+    
+    
+                marker_ea9966b0b85474316eae191988b45dd2.setIcon(icon_caa468ec8fa6a9666ea727c3c5ff2433);
+            
+    
+            var marker_ed9ea0cf84bb39e5f4310c9949cdd4f1 = L.marker(
+                [12.9986, 77.553],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_437fbe68b91cd2dec10c9daf2c40934b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_0d6a678b77536187ec754b2efd752675 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c2cd29b95db6fd39adeb2e4c047b4bcb = $(`<div id="html_c2cd29b95db6fd39adeb2e4c047b4bcb" style="width: 100.0%; height: 100.0%;"><b>Rajajinagar</b><br>Pop: 178965<br>USI Score: 47.9 (High Risk)</div>`)[0];
+                popup_0d6a678b77536187ec754b2efd752675.setContent(html_c2cd29b95db6fd39adeb2e4c047b4bcb);
+            
+        
+
+        marker_ed9ea0cf84bb39e5f4310c9949cdd4f1.bindPopup(popup_0d6a678b77536187ec754b2efd752675)
+        ;
+
+        
+    
+    
+                marker_ed9ea0cf84bb39e5f4310c9949cdd4f1.setIcon(icon_437fbe68b91cd2dec10c9daf2c40934b);
+            
+    
+            var marker_348ac09b31285b0b66f6fbba6d374d6d = L.marker(
+                [12.9692, 77.53],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_2e1d857178dea4de9e32dd7f0ff3cf9b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_54d35f19999c5a540b4a64a03fffc52a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_654f8dac7c802fb356f6e60e00a1d6c4 = $(`<div id="html_654f8dac7c802fb356f6e60e00a1d6c4" style="width: 100.0%; height: 100.0%;"><b>Vijayanagar</b><br>Pop: 146639<br>USI Score: 43.2 (High Risk)</div>`)[0];
+                popup_54d35f19999c5a540b4a64a03fffc52a.setContent(html_654f8dac7c802fb356f6e60e00a1d6c4);
+            
+        
+
+        marker_348ac09b31285b0b66f6fbba6d374d6d.bindPopup(popup_54d35f19999c5a540b4a64a03fffc52a)
+        ;
+
+        
+    
+    
+                marker_348ac09b31285b0b66f6fbba6d374d6d.setIcon(icon_2e1d857178dea4de9e32dd7f0ff3cf9b);
+            
+    
+            var marker_8478e80c4b5b35bbf9096fad921b4441 = L.marker(
+                [12.86, 77.78],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_931599f64a767da4e7f149e9c404b666 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_711d2441e2a97364575d0fdfc3d0ba4c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_406bdf25b0c1cfc1441bb6ab69e9eaf2 = $(`<div id="html_406bdf25b0c1cfc1441bb6ab69e9eaf2" style="width: 100.0%; height: 100.0%;"><b>Sarjapur Road</b><br>Pop: 153326<br>USI Score: 43.1 (High Risk)</div>`)[0];
+                popup_711d2441e2a97364575d0fdfc3d0ba4c.setContent(html_406bdf25b0c1cfc1441bb6ab69e9eaf2);
+            
+        
+
+        marker_8478e80c4b5b35bbf9096fad921b4441.bindPopup(popup_711d2441e2a97364575d0fdfc3d0ba4c)
+        ;
+
+        
+    
+    
+                marker_8478e80c4b5b35bbf9096fad921b4441.setIcon(icon_931599f64a767da4e7f149e9c404b666);
+            
+    
+            var marker_4a92c0c418ac0c8e11c2d16f721480e5 = L.marker(
+                [13.0007, 77.5692],
+                {
+}
+            ).addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+    
+            var icon_cbda135de9ba227e10c0e6a42d3868da = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_016a5c1b4e8ce62757f5d2a7fc7fd84e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_20611a734699dd34d421661135413c23 = $(`<div id="html_20611a734699dd34d421661135413c23" style="width: 100.0%; height: 100.0%;"><b>Malleshwaram</b><br>Pop: 149943<br>USI Score: 47.5 (High Risk)</div>`)[0];
+                popup_016a5c1b4e8ce62757f5d2a7fc7fd84e.setContent(html_20611a734699dd34d421661135413c23);
+            
+        
+
+        marker_4a92c0c418ac0c8e11c2d16f721480e5.bindPopup(popup_016a5c1b4e8ce62757f5d2a7fc7fd84e)
+        ;
+
+        
+    
+    
+                marker_4a92c0c418ac0c8e11c2d16f721480e5.setIcon(icon_cbda135de9ba227e10c0e6a42d3868da);
+            
+    
+            var heat_map_6bc30cc3233cba466f896157d6be9ea4 = L.heatLayer(
+                [[12.9698, 77.7499, 42409.0], [12.9698, 77.7499, 45401.0], [12.9698, 77.7499, 48465.0], [12.9698, 77.7499, 54034.0], [12.9698, 77.7499, 59578.0], [12.9698, 77.7499, 64542.0], [12.9698, 77.7499, 70287.0], [12.9698, 77.7499, 74101.0], [12.9698, 77.7499, 79734.0], [12.9698, 77.7499, 85580.0], [12.9698, 77.7499, 91211.0], [12.9698, 77.7499, 93816.0], [12.9698, 77.7499, 98076.0], [12.9698, 77.7499, 103133.0], [12.9698, 77.7499, 108543.0], [12.9698, 77.7499, 113651.0], [12.9698, 77.7499, 115777.0], [12.9698, 77.7499, 118685.0], [12.9698, 77.7499, 122283.0], [12.9698, 77.7499, 124333.0], [12.9698, 77.7499, 129279.0], [12.9698, 77.7499, 132611.0], [12.9698, 77.7499, 136069.0], [12.9698, 77.7499, 138106.0], [12.9698, 77.7499, 142786.0], [12.9698, 77.7499, 148309.0], [12.9352, 77.6245, 41895.0], [12.9352, 77.6245, 47622.0], [12.9352, 77.6245, 52194.0], [12.9352, 77.6245, 55409.0], [12.9352, 77.6245, 58935.0], [12.9352, 77.6245, 63164.0], [12.9352, 77.6245, 68621.0], [12.9352, 77.6245, 74314.0], [12.9352, 77.6245, 76541.0], [12.9352, 77.6245, 79657.0], [12.9352, 77.6245, 82273.0], [12.9352, 77.6245, 86134.0], [12.9352, 77.6245, 89501.0], [12.9352, 77.6245, 91589.0], [12.9352, 77.6245, 95869.0], [12.9352, 77.6245, 99020.0], [12.9352, 77.6245, 101101.0], [12.9352, 77.6245, 104869.0], [12.9352, 77.6245, 107244.0], [12.9352, 77.6245, 111118.0], [12.9352, 77.6245, 115977.0], [12.9352, 77.6245, 119701.0], [12.9352, 77.6245, 123320.0], [12.9352, 77.6245, 127800.0], [12.9352, 77.6245, 132121.0], [12.9352, 77.6245, 137427.0], [12.9121, 77.6446, 56115.0], [12.9121, 77.6446, 59474.0], [12.9121, 77.6446, 65011.0], [12.9121, 77.6446, 69179.0], [12.9121, 77.6446, 71509.0], [12.9121, 77.6446, 76226.0], [12.9121, 77.6446, 80891.0], [12.9121, 77.6446, 85115.0], [12.9121, 77.6446, 89280.0], [12.9121, 77.6446, 92099.0], [12.9121, 77.6446, 96585.0], [12.9121, 77.6446, 100742.0], [12.9121, 77.6446, 105063.0], [12.9121, 77.6446, 108811.0], [12.9121, 77.6446, 114467.0], [12.9121, 77.6446, 120456.0], [12.9121, 77.6446, 125517.0], [12.9121, 77.6446, 129499.0], [12.9121, 77.6446, 133814.0], [12.9121, 77.6446, 139216.0], [12.9121, 77.6446, 142626.0], [12.9121, 77.6446, 147017.0], [12.9121, 77.6446, 150780.0], [12.9121, 77.6446, 153405.0], [12.9121, 77.6446, 156603.0], [12.9121, 77.6446, 161559.0], [12.845, 77.6637, 67652.0], [12.845, 77.6637, 70153.0], [12.845, 77.6637, 76103.0], [12.845, 77.6637, 80676.0], [12.845, 77.6637, 85391.0], [12.845, 77.6637, 87881.0], [12.845, 77.6637, 90903.0], [12.845, 77.6637, 94258.0], [12.845, 77.6637, 100024.0], [12.845, 77.6637, 105963.0], [12.845, 77.6637, 109673.0], [12.845, 77.6637, 115558.0], [12.845, 77.6637, 119680.0], [12.845, 77.6637, 122170.0], [12.845, 77.6637, 124358.0], [12.845, 77.6637, 127652.0], [12.845, 77.6637, 130215.0], [12.845, 77.6637, 135313.0], [12.845, 77.6637, 140300.0], [12.845, 77.6637, 142558.0], [12.845, 77.6637, 148162.0], [12.845, 77.6637, 153104.0], [12.845, 77.6637, 157559.0], [12.845, 77.6637, 160164.0], [12.845, 77.6637, 163839.0], [12.845, 77.6637, 166136.0], [12.925, 77.5938, 76632.0], [12.925, 77.5938, 79503.0], [12.925, 77.5938, 84878.0], [12.925, 77.5938, 89513.0], [12.925, 77.5938, 94206.0], [12.925, 77.5938, 99035.0], [12.925, 77.5938, 104425.0], [12.925, 77.5938, 110061.0], [12.925, 77.5938, 113300.0], [12.925, 77.5938, 117758.0], [12.925, 77.5938, 123590.0], [12.925, 77.5938, 125660.0], [12.925, 77.5938, 129812.0], [12.925, 77.5938, 133804.0], [12.925, 77.5938, 138604.0], [12.925, 77.5938, 141448.0], [12.925, 77.5938, 145339.0], [12.925, 77.5938, 148231.0], [12.925, 77.5938, 150687.0], [12.925, 77.5938, 156572.0], [12.925, 77.5938, 159513.0], [12.925, 77.5938, 162518.0], [12.925, 77.5938, 167325.0], [12.925, 77.5938, 171246.0], [12.925, 77.5938, 175185.0], [12.925, 77.5938, 181064.0], [12.9719, 77.6412, 49564.0], [12.9719, 77.6412, 52234.0], [12.9719, 77.6412, 55559.0], [12.9719, 77.6412, 59284.0], [12.9719, 77.6412, 62146.0], [12.9719, 77.6412, 64907.0], [12.9719, 77.6412, 68957.0], [12.9719, 77.6412, 71392.0], [12.9719, 77.6412, 75161.0], [12.9719, 77.6412, 79812.0], [12.9719, 77.6412, 85048.0], [12.9719, 77.6412, 88792.0], [12.9719, 77.6412, 91016.0], [12.9719, 77.6412, 95051.0], [12.9719, 77.6412, 97402.0], [12.9719, 77.6412, 102682.0], [12.9719, 77.6412, 106611.0], [12.9719, 77.6412, 111598.0], [12.9719, 77.6412, 116177.0], [12.9719, 77.6412, 119188.0], [12.9719, 77.6412, 121975.0], [12.9719, 77.6412, 127846.0], [12.9719, 77.6412, 131065.0], [12.9719, 77.6412, 136604.0], [12.9719, 77.6412, 140700.0], [12.9719, 77.6412, 144553.0], [12.956, 77.7011, 71275.0], [12.956, 77.7011, 76795.0], [12.956, 77.7011, 81592.0], [12.956, 77.7011, 83715.0], [12.956, 77.7011, 89698.0], [12.956, 77.7011, 93978.0], [12.956, 77.7011, 98444.0], [12.956, 77.7011, 100823.0], [12.956, 77.7011, 104201.0], [12.956, 77.7011, 109764.0], [12.956, 77.7011, 114922.0], [12.956, 77.7011, 119592.0], [12.956, 77.7011, 122774.0], [12.956, 77.7011, 126801.0], [12.956, 77.7011, 132121.0], [12.956, 77.7011, 137451.0], [12.956, 77.7011, 141605.0], [12.956, 77.7011, 143748.0], [12.956, 77.7011, 146649.0], [12.956, 77.7011, 149676.0], [12.956, 77.7011, 153045.0], [12.956, 77.7011, 157874.0], [12.956, 77.7011, 160654.0], [12.956, 77.7011, 164907.0], [12.956, 77.7011, 169673.0], [12.956, 77.7011, 174345.0], [13.035, 77.597, 86467.0], [13.035, 77.597, 90498.0], [13.035, 77.597, 92803.0], [13.035, 77.597, 98325.0], [13.035, 77.597, 102425.0], [13.035, 77.597, 107766.0], [13.035, 77.597, 110124.0], [13.035, 77.597, 113121.0], [13.035, 77.597, 115124.0], [13.035, 77.597, 118266.0], [13.035, 77.597, 121183.0], [13.035, 77.597, 126345.0], [13.035, 77.597, 131430.0], [13.035, 77.597, 134053.0], [13.035, 77.597, 139435.0], [13.035, 77.597, 144353.0], [13.035, 77.597, 147981.0], [13.035, 77.597, 150009.0], [13.035, 77.597, 152213.0], [13.035, 77.597, 156119.0], [13.035, 77.597, 158483.0], [13.035, 77.597, 163482.0], [13.035, 77.597, 167995.0], [13.035, 77.597, 173252.0], [13.035, 77.597, 177371.0], [13.035, 77.597, 181459.0], [13.085, 77.5946, 44593.0], [13.085, 77.5946, 48768.0], [13.085, 77.5946, 53176.0], [13.085, 77.5946, 55359.0], [13.085, 77.5946, 61285.0], [13.085, 77.5946, 64603.0], [13.085, 77.5946, 67120.0], [13.085, 77.5946, 72251.0], [13.085, 77.5946, 76484.0], [13.085, 77.5946, 80477.0], [13.085, 77.5946, 83334.0], [13.085, 77.5946, 86563.0], [13.085, 77.5946, 89470.0], [13.085, 77.5946, 92102.0], [13.085, 77.5946, 95656.0], [13.085, 77.5946, 101268.0], [13.085, 77.5946, 103577.0], [13.085, 77.5946, 108152.0], [13.085, 77.5946, 113226.0], [13.085, 77.5946, 118552.0], [13.085, 77.5946, 121701.0], [13.085, 77.5946, 124941.0], [13.085, 77.5946, 129658.0], [13.085, 77.5946, 133917.0], [13.085, 77.5946, 137611.0], [13.085, 77.5946, 140372.0], [12.9756, 77.605, 75276.0], [12.9756, 77.605, 78476.0], [12.9756, 77.605, 81245.0], [12.9756, 77.605, 85058.0], [12.9756, 77.605, 89065.0], [12.9756, 77.605, 91699.0], [12.9756, 77.605, 94456.0], [12.9756, 77.605, 99249.0], [12.9756, 77.605, 101645.0], [12.9756, 77.605, 107517.0], [12.9756, 77.605, 111709.0], [12.9756, 77.605, 114663.0], [12.9756, 77.605, 117090.0], [12.9756, 77.605, 119952.0], [12.9756, 77.605, 122964.0], [12.9756, 77.605, 127583.0], [12.9756, 77.605, 132700.0], [12.9756, 77.605, 138163.0], [12.9756, 77.605, 141347.0], [12.9756, 77.605, 146281.0], [12.9756, 77.605, 149819.0], [12.9756, 77.605, 155494.0], [12.9756, 77.605, 160078.0], [12.9756, 77.605, 164426.0], [12.9756, 77.605, 168338.0], [12.9756, 77.605, 172794.0], [13.0033, 77.695, 59632.0], [13.0033, 77.695, 63713.0], [13.0033, 77.695, 68345.0], [13.0033, 77.695, 71618.0], [13.0033, 77.695, 75097.0], [13.0033, 77.695, 80516.0], [13.0033, 77.695, 84308.0], [13.0033, 77.695, 86580.0], [13.0033, 77.695, 91737.0], [13.0033, 77.695, 97697.0], [13.0033, 77.695, 100540.0], [13.0033, 77.695, 102659.0], [13.0033, 77.695, 108142.0], [13.0033, 77.695, 113621.0], [13.0033, 77.695, 116307.0], [13.0033, 77.695, 119786.0], [13.0033, 77.695, 125678.0], [13.0033, 77.695, 127684.0], [13.0033, 77.695, 131276.0], [13.0033, 77.695, 135389.0], [13.0033, 77.695, 141337.0], [13.0033, 77.695, 147116.0], [13.0033, 77.695, 149216.0], [13.0033, 77.695, 154359.0], [13.0033, 77.695, 160056.0], [13.0033, 77.695, 163001.0], [12.9251, 77.5465, 46780.0], [12.9251, 77.5465, 50701.0], [12.9251, 77.5465, 52790.0], [12.9251, 77.5465, 55756.0], [12.9251, 77.5465, 58344.0], [12.9251, 77.5465, 61692.0], [12.9251, 77.5465, 67666.0], [12.9251, 77.5465, 72702.0], [12.9251, 77.5465, 78541.0], [12.9251, 77.5465, 84533.0], [12.9251, 77.5465, 90055.0], [12.9251, 77.5465, 95096.0], [12.9251, 77.5465, 100951.0], [12.9251, 77.5465, 103865.0], [12.9251, 77.5465, 109619.0], [12.9251, 77.5465, 112631.0], [12.9251, 77.5465, 118561.0], [12.9251, 77.5465, 121699.0], [12.9251, 77.5465, 126465.0], [12.9251, 77.5465, 130533.0], [12.9251, 77.5465, 132614.0], [12.9251, 77.5465, 137091.0], [12.9251, 77.5465, 140790.0], [12.9251, 77.5465, 145669.0], [12.9251, 77.5465, 149605.0], [12.9251, 77.5465, 153931.0], [13.0285, 77.5917, 77724.0], [13.0285, 77.5917, 80856.0], [13.0285, 77.5917, 83614.0], [13.0285, 77.5917, 88096.0], [13.0285, 77.5917, 90886.0], [13.0285, 77.5917, 96251.0], [13.0285, 77.5917, 101200.0], [13.0285, 77.5917, 103280.0], [13.0285, 77.5917, 107731.0], [13.0285, 77.5917, 109925.0], [13.0285, 77.5917, 115027.0], [13.0285, 77.5917, 118018.0], [13.0285, 77.5917, 120131.0], [13.0285, 77.5917, 124405.0], [13.0285, 77.5917, 129374.0], [13.0285, 77.5917, 133108.0], [13.0285, 77.5917, 136675.0], [13.0285, 77.5917, 138733.0], [13.0285, 77.5917, 141181.0], [13.0285, 77.5917, 145257.0], [13.0285, 77.5917, 149159.0], [13.0285, 77.5917, 154426.0], [13.0285, 77.5917, 157009.0], [13.0285, 77.5917, 161784.0], [13.0285, 77.5917, 166618.0], [13.0285, 77.5917, 172593.0], [12.9351, 77.6766, 41102.0], [12.9351, 77.6766, 45030.0], [12.9351, 77.6766, 50657.0], [12.9351, 77.6766, 55226.0], [12.9351, 77.6766, 59849.0], [12.9351, 77.6766, 62827.0], [12.9351, 77.6766, 65737.0], [12.9351, 77.6766, 69339.0], [12.9351, 77.6766, 71583.0], [12.9351, 77.6766, 76612.0], [12.9351, 77.6766, 81940.0], [12.9351, 77.6766, 85366.0], [12.9351, 77.6766, 90320.0], [12.9351, 77.6766, 94219.0], [12.9351, 77.6766, 99928.0], [12.9351, 77.6766, 105080.0], [12.9351, 77.6766, 108345.0], [12.9351, 77.6766, 110718.0], [12.9351, 77.6766, 116318.0], [12.9351, 77.6766, 121389.0], [12.9351, 77.6766, 125742.0], [12.9351, 77.6766, 131693.0], [12.9351, 77.6766, 134748.0], [12.9351, 77.6766, 140466.0], [12.9351, 77.6766, 144406.0], [12.9351, 77.6766, 147148.0], [12.9166, 77.6101, 61022.0], [12.9166, 77.6101, 64466.0], [12.9166, 77.6101, 66994.0], [12.9166, 77.6101, 71626.0], [12.9166, 77.6101, 75213.0], [12.9166, 77.6101, 80079.0], [12.9166, 77.6101, 83264.0], [12.9166, 77.6101, 85266.0], [12.9166, 77.6101, 90401.0], [12.9166, 77.6101, 92403.0], [12.9166, 77.6101, 96411.0], [12.9166, 77.6101, 101740.0], [12.9166, 77.6101, 105949.0], [12.9166, 77.6101, 108556.0], [12.9166, 77.6101, 113778.0], [12.9166, 77.6101, 119660.0], [12.9166, 77.6101, 122876.0], [12.9166, 77.6101, 125370.0], [12.9166, 77.6101, 129937.0], [12.9166, 77.6101, 134188.0], [12.9166, 77.6101, 138779.0], [12.9166, 77.6101, 142294.0], [12.9166, 77.6101, 145446.0], [12.9166, 77.6101, 150618.0], [12.9166, 77.6101, 155580.0], [12.9166, 77.6101, 158615.0], [12.9416, 77.5737, 78818.0], [12.9416, 77.5737, 83449.0], [12.9416, 77.5737, 87413.0], [12.9416, 77.5737, 92998.0], [12.9416, 77.5737, 95124.0], [12.9416, 77.5737, 97633.0], [12.9416, 77.5737, 100101.0], [12.9416, 77.5737, 105974.0], [12.9416, 77.5737, 111249.0], [12.9416, 77.5737, 113892.0], [12.9416, 77.5737, 118672.0], [12.9416, 77.5737, 124383.0], [12.9416, 77.5737, 127912.0], [12.9416, 77.5737, 133533.0], [12.9416, 77.5737, 135821.0], [12.9416, 77.5737, 141065.0], [12.9416, 77.5737, 143962.0], [12.9416, 77.5737, 148622.0], [12.9416, 77.5737, 153727.0], [12.9416, 77.5737, 159027.0], [12.9416, 77.5737, 161239.0], [12.9416, 77.5737, 164444.0], [12.9416, 77.5737, 166984.0], [12.9416, 77.5737, 172131.0], [12.9416, 77.5737, 174674.0], [12.9416, 77.5737, 179626.0], [12.9986, 77.553, 79877.0], [12.9986, 77.553, 83374.0], [12.9986, 77.553, 85880.0], [12.9986, 77.553, 90097.0], [12.9986, 77.553, 94480.0], [12.9986, 77.553, 97180.0], [12.9986, 77.553, 102926.0], [12.9986, 77.553, 107734.0], [12.9986, 77.553, 113621.0], [12.9986, 77.553, 117985.0], [12.9986, 77.553, 122756.0], [12.9986, 77.553, 125690.0], [12.9986, 77.553, 128053.0], [12.9986, 77.553, 133772.0], [12.9986, 77.553, 138511.0], [12.9986, 77.553, 143580.0], [12.9986, 77.553, 147389.0], [12.9986, 77.553, 152947.0], [12.9986, 77.553, 155694.0], [12.9986, 77.553, 158308.0], [12.9986, 77.553, 161756.0], [12.9986, 77.553, 165712.0], [12.9986, 77.553, 169493.0], [12.9986, 77.553, 173485.0], [12.9986, 77.553, 175723.0], [12.9986, 77.553, 178965.0], [12.9692, 77.53, 44474.0], [12.9692, 77.53, 50415.0], [12.9692, 77.53, 53324.0], [12.9692, 77.53, 55804.0], [12.9692, 77.53, 61652.0], [12.9692, 77.53, 65903.0], [12.9692, 77.53, 68279.0], [12.9692, 77.53, 70572.0], [12.9692, 77.53, 75233.0], [12.9692, 77.53, 77633.0], [12.9692, 77.53, 81865.0], [12.9692, 77.53, 86001.0], [12.9692, 77.53, 90131.0], [12.9692, 77.53, 95996.0], [12.9692, 77.53, 100899.0], [12.9692, 77.53, 106732.0], [12.9692, 77.53, 111253.0], [12.9692, 77.53, 116599.0], [12.9692, 77.53, 119769.0], [12.9692, 77.53, 122733.0], [12.9692, 77.53, 128399.0], [12.9692, 77.53, 132455.0], [12.9692, 77.53, 134761.0], [12.9692, 77.53, 138987.0], [12.9692, 77.53, 142100.0], [12.9692, 77.53, 146639.0], [12.86, 77.78, 48342.0], [12.86, 77.78, 53769.0], [12.86, 77.78, 58809.0], [12.86, 77.78, 62292.0], [12.86, 77.78, 67907.0], [12.86, 77.78, 73329.0], [12.86, 77.78, 75670.0], [12.86, 77.78, 80274.0], [12.86, 77.78, 85567.0], [12.86, 77.78, 90819.0], [12.86, 77.78, 96223.0], [12.86, 77.78, 99180.0], [12.86, 77.78, 104025.0], [12.86, 77.78, 107251.0], [12.86, 77.78, 110268.0], [12.86, 77.78, 114827.0], [12.86, 77.78, 119690.0], [12.86, 77.78, 124092.0], [12.86, 77.78, 127734.0], [12.86, 77.78, 131598.0], [12.86, 77.78, 134431.0], [12.86, 77.78, 137780.0], [12.86, 77.78, 140143.0], [12.86, 77.78, 144007.0], [12.86, 77.78, 147537.0], [12.86, 77.78, 153326.0], [13.0007, 77.5692, 51281.0], [13.0007, 77.5692, 55027.0], [13.0007, 77.5692, 57931.0], [13.0007, 77.5692, 62454.0], [13.0007, 77.5692, 68010.0], [13.0007, 77.5692, 73701.0], [13.0007, 77.5692, 76392.0], [13.0007, 77.5692, 79682.0], [13.0007, 77.5692, 82226.0], [13.0007, 77.5692, 86498.0], [13.0007, 77.5692, 89542.0], [13.0007, 77.5692, 94352.0], [13.0007, 77.5692, 97712.0], [13.0007, 77.5692, 101432.0], [13.0007, 77.5692, 106704.0], [13.0007, 77.5692, 109796.0], [13.0007, 77.5692, 114030.0], [13.0007, 77.5692, 118171.0], [13.0007, 77.5692, 122928.0], [13.0007, 77.5692, 127145.0], [13.0007, 77.5692, 130803.0], [13.0007, 77.5692, 133863.0], [13.0007, 77.5692, 137504.0], [13.0007, 77.5692, 142682.0], [13.0007, 77.5692, 145974.0], [13.0007, 77.5692, 149943.0]],
+                {
+  "minOpacity": 0.5,
+  "maxZoom": 18,
+  "radius": 25,
+  "blur": 15,
+}
+            );
+        
+    
+            heat_map_6bc30cc3233cba466f896157d6be9ea4.addTo(map_b493d61c3f383a51d33f1ab3217a04db);
+        
+</script>
+</html>

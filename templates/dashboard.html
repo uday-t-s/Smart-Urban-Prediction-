@@ -1,0 +1,964 @@
+{% extends "layout.html" %}
+{% block content %}
+
+{% macro render_predict(available_years, future_years) %}
+<!-- Global Predictions Box (asks for metric + year, shows top areas) -->
+<div class="card">
+    <div class="card-header">
+        <h3>📊 Predict Across All Areas</h3>
+    </div>
+    <div class="card-body">
+        <div class="form-group">
+            <label for="global-metric">Select Metric</label>
+            <select id="global-metric"
+                style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid var(--border);">
+                <option value="population">Population</option>
+                <option value="pm25">Air Pollution (PM2.5)</option>
+                <option value="water_pollution">Water Pollution</option>
+                <option value="water_density">Water Density</option>
+                <option value="green_area">Green Cover</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="global-year">Forecast Year</label>
+            <select id="global-year"
+                style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid var(--border);">
+                {% if available_years and available_years|length > 0 %}
+                <optgroup label="Historical / Current">
+                    {% for y in available_years %}
+                    <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                </optgroup>
+                {% endif %}
+                {% if future_years and future_years|length > 0 %}
+                <optgroup label="Future (select forecast year)">
+                    {% for y in future_years %}
+                    <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                </optgroup>
+                {% endif %}
+                <!-- If no data, provide a sensible default range -->
+                {% if (not available_years) and (not future_years) %}
+                {% for y in [2025,2026,2027,2028,2029,2030] %}
+                <option value="{{ y }}">{{ y }}</option>
+                {% endfor %}
+                {% endif %}
+            </select>
+        </div>
+        <div class="form-actions" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
+            <button id="global-predict" class="btn btn-primary" type="button" style="flex:1">Predict</button>
+        </div>
+
+        <div id="global-predict-results"
+            style="margin-top:0.75rem;max-height:260px;overflow:auto;display:none;border-top:1px dashed var(--border);padding-top:8px;">
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro render_compare(zones) %}
+<!-- Quick Compare (moved here) -->
+<div class="card compare-card">
+    <div class="card-header">
+        <h3>⚔ Quick Compare</h3>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('compare_zones') }}" method="POST">
+            <div class="form-group">
+                <label for="zone1">Zone A</label>
+                <select name="zone1" id="zone1" required>
+                    {% for z in zones %}
+                    <option value="{{ z }}">{{ z }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="zone2">Zone B</label>
+                <select name="zone2" id="zone2" required>
+                    {% for z in zones %}
+                    <option value="{{ z }}">{{ z }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="year_cmp">Year</label>
+                <input type="number" id="year_cmp" name="year" min="2024" max="2050" value="2025" required>
+            </div>
+            <div class="form-group">
+                <label for="comp_mode">Mode</label>
+                <select name="comp_mode" id="comp_mode">
+                    <option value="smart_city">Smart City</option>
+                    <option value="industry">Industrial</option>
+                </select>
+            </div>
+            <div class="form-actions" style="margin-top:0.5rem;">
+                <button type="submit" class="btn btn-accent">Compare</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endmacro %}
+
+<div class="section-header dashboard-hero">
+    <div class="hero-inner">
+        <h1>Welcome back, <strong>{{ username }}</strong></h1>
+        <p class="lead">Run predictions, compare zones, and visualize trends — all in one place.</p>
+        <div class="hero-actions">
+            <a href="#run-analysis" class="btn" id="hero-run-analysis">Run Analysis</a>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- KPI summary cards -->
+<div class="kpi-grid" style="max-width:1200px;margin:0 auto 1.25rem;">
+    <div class="kpi-card card">
+        <div class="kpi-title">Total Zones Analyzed</div>
+        <div class="kpi-value">{{ kpis.total_zones }}</div>
+    </div>
+    <div class="kpi-card card">
+        <div class="kpi-title">Avg PM2.5 Change</div>
+        <div class="kpi-value">{% if kpis.avg_pm25_change_pct >= 0 %}+{% endif %}{{ kpis.avg_pm25_change_pct }}%</div>
+    </div>
+    <div class="kpi-card card">
+        <div class="kpi-title">Population Growth</div>
+        <div class="kpi-value">{% if kpis.avg_population_growth_pct >= 0 %}+{% endif %}{{ kpis.avg_population_growth_pct
+            }}%</div>
+    </div>
+    <div class="kpi-card card">
+        <div class="kpi-title">Green Cover Change</div>
+        <div class="kpi-value">{% if kpis.avg_green_change_pct >= 0 %}+{% endif %}{{ kpis.avg_green_change_pct }}%</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Main Prediction Card -->
+    <div class="card main-card" id="run-analysis-card" tabindex="-1">
+        <div class="card-header">
+            <h3>🚀 Run New Analysis</h3>
+            <p class="muted">Select a zone and prediction type to generate insights.</p>
+        </div>
+
+        <form action="{{ url_for('predict') }}" method="POST" class="grid-form">
+            <div class="form-group">
+                <label for="zone">Select Zone</label>
+                <select name="zone" id="zone" required>
+                    {% for z in zones %}
+                    <option value="{{ z }}">{{ z }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="year">Forecast Year</label>
+                <input type="number" id="year" name="year" min="2024" max="2050" value="2025" required>
+            </div>
+
+            <div class="form-group full">
+                <label for="pred_type">Analysis Mode</label>
+                <select name="pred_type" id="pred_type">
+                    <optgroup label="Advanced Analysis (Recommended)">
+                        <option value="analyze_smart_city">🏙 Smart City Development Suitability</option>
+                        <option value="analyze_industry">🏭 Industrial Construction Feasibility</option>
+                    </optgroup>
+                    <optgroup label="Single Metric Prediction">
+                        <option value="population">Population Only</option>
+                        <option value="pm25">Air Pollution (PM2.5)</option>
+                        <option value="water_pollution">Water Pollution</option>
+                        <option value="water_density">Water Density</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-actions full">
+                <button type="submit" class="btn btn-primary">Generate Prediction</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3>⚡ Quick Actions</h3>
+        </div>
+        <div class="card-body actions-vertical">
+
+            {% if role == 'admin' %}
+            <a href="{{ url_for('upload_file') }}" class="btn btn-secondary btn-block">📂 Manage Dataset</a>
+            <a href="{{ url_for('download_sample') }}" class="btn btn-secondary btn-block">⬇ Download Sample Data</a>
+            {% endif %}
+            <a href="{{ url_for('view_map', zone='all') }}" class="btn btn-outline btn-block">📍 View Map</a>
+            <a href="{{ url_for('admin_interests') }}" class="btn btn-accent btn-block">View User Interests</a>
+        </div>
+    </div>
+
+    <!-- Population and Local Time cards removed per user request -->
+
+    <!-- Live Bangalore KPIs -->
+    <div class="card" id="live-kpi-card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+                <h3>🔴 Live Bangalore KPIs</h3>
+            </div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+                <!-- Poll now button moved below card -->
+                <span id="kpi-status" style="font-size:0.85rem;color:var(--muted);">&nbsp;</span>
+            </div>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;">
+                <div style="background:rgba(0,0,0,0.02);padding:10px;border-radius:8px;">
+                    <div style="font-size:12px;color:var(--muted);">Current time (Bengaluru)</div>
+                    <div id="kpi-time" style="font-size:20px;font-weight:800;">--:--:--</div>
+                </div>
+                <div style="background:rgba(0,0,0,0.02);padding:10px;border-radius:8px;">
+                    <div style="font-size:12px;color:var(--muted);">Temperature</div>
+                    <div id="kpi-weather" style="font-size:20px;font-weight:800;">-- °C</div>
+                    <div id="kpi-weather-mode" style="font-size:12px;color:var(--muted);margin-top:6px;">--</div>
+                </div>
+
+                <div style="background:rgba(0,0,0,0.02);padding:10px;border-radius:8px;">
+                    <div style="font-size:12px;color:var(--muted);">Estimated Population</div>
+                    <div id="kpi-population" style="font-size:18px;font-weight:700;">3,211,805</div>
+                    <div id="kpi-pop-year" style="font-size:12px;color:var(--muted);">as of 2025</div>
+
+                    <!-- Traffic moved under Estimated Population as requested; keep the id so JS can still update it -->
+                    <div style="font-size:12px;color:var(--muted);margin-top:8px;">Traffic</div>
+                    <div id="kpi-traffic" style="font-size:14px;color:var(--muted);font-weight:600;">Unknown</div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:12px;color:var(--muted);">Last updated: <span id="kpi-last-updated">--</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);">Status: <span id="kpi-status"
+                        aria-live="polite">&nbsp;</span></div>
+            </div>
+            <!-- sparkline removed -->
+        </div>
+        <!-- Poll Now footer (moved below the Live Bangalore KPIs card) -->
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:6px;margin-bottom:6px;max-width:720px;">
+            <button id="kpi-poll-now" class="btn btn-outline"
+                style="white-space:nowrap;font-size:0.9rem;padding:6px 10px;">Poll now</button>
+            <span id="kpi-status-footer" style="font-size:0.85rem;color:var(--muted);">&nbsp;</span>
+        </div>
+    </div>
+
+    <!-- Zones dropdown (compact) -->
+
+    <!-- Environment card (separate) -->
+    <div class="card" id="env-kpi-card">
+        <div class="card-header">
+            <h3>🌤 Environment</h3>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;gap:8px;align-items:stretch;">
+                <div style="flex:1;text-align:center;padding:10px;background:rgba(0,0,0,0.03);border-radius:8px;">
+                    <div style="font-size:13px;color:var(--muted);">Pressure</div>
+                    <div id="kpi-pressure" style="font-size:18px;font-weight:700;">-- hPa</div>
+                </div>
+                <div style="flex:1;text-align:center;padding:10px;background:rgba(0,0,0,0.03);border-radius:8px;">
+                    <div style="font-size:13px;color:var(--muted);">Wind</div>
+                    <div id="kpi-wind" style="font-size:18px;font-weight:700;">-- m/s</div>
+                </div>
+                <div style="flex:1;text-align:center;padding:10px;background:rgba(0,0,0,0.03);border-radius:8px;">
+                    <div style="font-size:13px;color:var(--muted);">Humidity</div>
+                    <div id="kpi-humidity" style="font-size:18px;font-weight:700;">-- %</div>
+                </div>
+            </div>
+
+            <!-- Temperature centered on its own row, with weather-mode below -->
+            <div
+                style="display:flex;justify-content:center;align-items:center;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.06);">
+                <div style="font-size:13px;color:var(--muted);">Temperature</div>
+                <div id="env-temp" style="font-size:22px;font-weight:800;">-- °C</div>
+                <div id="env-weather-mode" style="font-size:13px;color:var(--muted);">--</div>
+            </div>
+
+            <!-- air quality: show compact AQ value (PM2.5) inside Environment card -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+                <div style="font-size:13px;color:var(--muted);">Air quality (PM2.5)</div>
+                <div id="env-aq" style="display:flex;gap:8px;align-items:center;">
+                    <div id="env-aq-badge" role="status" aria-live="polite"
+                        style="font-weight:700;padding:6px 10px;border-radius:999px;background:#ddd;color:#000;">--
+                    </div>
+                    <div id="env-aq-sub" style="font-size:12px;color:var(--muted);">--</div>
+                </div>
+            </div>
+
+            <!-- Refresh button for Environment card (manual live refresh) -->
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                <button id="env-refresh-btn" class="btn btn-outline"
+                    style="font-size:0.85rem;padding:6px 10px;">Refresh</button>
+            </div>
+        </div>
+    </div>
+    {% if session.get('role') == 'admin' %}
+    {{ render_compare(zones) }}
+    {% else %}
+    {{ render_predict(available_years, future_years) }}
+    {% endif %}
+
+    <!-- Recommendation selector (separate box) -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🔎 Recommendations</h3>
+        </div>
+        <div class="card-body">
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                <select id="best-mode-select"
+                    style="flex:1;min-width:180px;padding:0.6rem;border-radius:6px;border:1px solid var(--border);">
+                    <option value="">Select recommendation</option>
+                    <option value="analyze_smart_city">Smart City (Homes)</option>
+                    <option value="analyze_industry">Industry (Factories)</option>
+                </select>
+                <button id="view-best-sites-btn" class="btn btn-accent" style="white-space:nowrap;">Show Best
+                    Sites</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Traffic card (right next to Recommendations) -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🚦 Traffic</h3>
+
+        </div>
+        <div class="card-body">
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                <select id="traffic-zone-select"
+                    style="flex:1;min-width:180px;padding:0.6rem;border-radius:6px;border:1px solid var(--border);">
+                    <option value="">Select zone</option>
+                    {% for z in zones %}
+                    <option value="{{ z }}">{{ z }}</option>
+                    {% endfor %}
+                </select>
+                <button id="show-traffic-btn" class="btn btn-primary">Show</button>
+            </div>
+
+            <div id="traffic-result" style="margin-top:0.75rem;">
+                <!-- Placeholder removed; traffic results will be injected here by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('view-zone-map-btn');
+            const sel = document.getElementById('zone-map-select');
+            if (btn && sel) {
+                btn.addEventListener('click', function (e) {
+                    const z = sel.value;
+                    if (!z) {
+                        alert('Please select a zone first.');
+                        return;
+                    }
+                    // Navigate to view_map/<zone>
+                    const base = '{{ url_for("view_map", zone="") }}';
+                    // url_for with empty zone yields "/view_map/" — append encoded zone
+                    window.location = base + encodeURIComponent(z);
+                });
+                sel.addEventListener('keydown', function (e) { if (e.key === 'Enter') { btn.click(); } });
+            }
+            const bestBtn = document.getElementById('view-best-sites-btn');
+            const bestSel = document.getElementById('best-mode-select');
+            if (bestBtn && bestSel) {
+                bestBtn.addEventListener('click', function (e) {
+                    const mode = bestSel.value;
+                    if (!mode) { alert('Please select a recommendation type (Smart City or Industry).'); return; }
+                    const base = '{{ url_for("best_sites") }}';
+                    window.location = base + '?mode=' + encodeURIComponent(mode);
+                });
+            }
+        })();
+        // Smooth scroll & focus when hero 'Run Analysis' clicked
+        (function () {
+            const heroLink = document.getElementById('hero-run-analysis');
+            const target = document.getElementById('run-analysis-card');
+            if (heroLink && target) {
+                heroLink.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    try {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // focus for keyboard users
+                        setTimeout(() => { target.focus({ preventScroll: true }); }, 450);
+                    } catch (err) {
+                        // fallback: navigate to dashboard anchor
+                        window.location.hash = '#run-analysis';
+                    }
+                });
+            }
+        })();
+
+        // Traffic navigation: open detailed traffic page
+        (function () {
+            const tBtn = document.getElementById('show-traffic-btn');
+            const tSel = document.getElementById('traffic-zone-select');
+            const tRes = document.getElementById('traffic-result');
+            if (tBtn && tSel) {
+                tBtn.addEventListener('click', function () {
+                    const z = tSel.value;
+                    if (!z) { alert('Please select a zone for traffic.'); return; }
+                    const base = '{{ url_for("traffic_page", zone="") }}';
+                    // navigate to /traffic/<zone>
+                    window.location = base + encodeURIComponent(z);
+                });
+            }
+        })();
+
+        // --- Live KPI updater (Bengaluru) - uses server-side cache `/api/kpi_cache` and polls every 60s ---
+        (function () {
+            const TI = 60 * 1000; // 1 minute
+            const timeEl = document.getElementById('kpi-time');
+            const weatherEl = document.getElementById('kpi-weather');
+            const popEl = document.getElementById('kpi-population');
+            const popYearEl = document.getElementById('kpi-pop-year');
+            const trafficEl = document.getElementById('kpi-traffic');
+            const lastEl = document.getElementById('kpi-last-updated');
+            const pressureEl = document.getElementById('kpi-pressure');
+            const windEl = document.getElementById('kpi-wind');
+            const humidityEl = document.getElementById('kpi-humidity');
+            const envTempEl = document.getElementById('env-temp');
+            const envWeatherModeEl = document.getElementById('env-weather-mode');
+            const envAqBadgeEl = document.getElementById('env-aq-badge');
+            const envAqSubEl = document.getElementById('env-aq-sub');
+            const popSmallEl = document.getElementById('kpi-pop-small');
+            const timeSmallEl = document.getElementById('kpi-time-small');
+            const weatherModeEl = document.getElementById('kpi-weather-mode');
+
+            // client-side ticking clock state (base time from server + elapsed)
+            let kpiBaseTime = null; // Date object representing server-provided time
+            let kpiBaseTimestamp = null; // Date.now() when kpiBaseTime was recorded
+            function updateKpiClockOnce() {
+                if (!timeEl) return;
+                let now;
+                if (kpiBaseTime && kpiBaseTimestamp) {
+                    now = new Date(kpiBaseTime.getTime() + (Date.now() - kpiBaseTimestamp));
+                } else {
+                    now = new Date();
+                }
+                const hh = now.getHours().toString().padStart(2, '0');
+                const mm = now.getMinutes().toString().padStart(2, '0');
+                const ss = now.getSeconds().toString().padStart(2, '0');
+                try { timeEl.textContent = `${hh}:${mm}:${ss}`; } catch (e) { }
+                try { if (timeSmallEl) timeSmallEl.textContent = `${hh}:${mm}:${ss}`; } catch (e) { }
+            }
+            // tick every second to show live seconds
+            setInterval(updateKpiClockOnce, 1000);
+
+            async function fetchFromCache(skipTimeUpdate) {
+                try {
+                    const res = await fetch('/api/kpi_cache', { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('kpi cache fetch failed');
+                    const js = await res.json();
+                    const samples = js.samples || [];
+                    const last = samples.length ? samples[samples.length - 1] : null;
+                    if (last) {
+                        // Use server-provided local_time or datetime as base for the client-side ticking clock
+                        if (!skipTimeUpdate) {
+                            try {
+                                const baseIso = last.local_time || last.datetime || null;
+                                if (baseIso) {
+                                    kpiBaseTime = new Date(baseIso);
+                                    kpiBaseTimestamp = Date.now();
+                                    // immediately update displayed clock
+                                    updateKpiClockOnce();
+                                }
+                            } catch (e) { /* ignore */ }
+                        }
+
+                        if (last.temp !== null && last.temp !== undefined) {
+                            const tempStr = `${Math.round(last.temp)} °C`;
+                            weatherEl.textContent = tempStr;
+                            if (envTempEl) envTempEl.textContent = tempStr;
+                        }
+                        // Weather mode: combine weathercode -> description and local hour -> time of day
+                        try {
+                            const wc = last.weathercode || last.weather_code || null;
+                            let desc = null;
+                            if (wc !== null && wc !== undefined) {
+                                const code = Number(wc);
+                                if (code === 0) desc = 'Clear';
+                                else if ([1, 2, 3].includes(code)) desc = 'Partly cloudy';
+                                else if ([45, 48].includes(code)) desc = 'Fog';
+                                else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) desc = 'Rainy';
+                                else if (code >= 71 && code <= 77) desc = 'Snowy';
+                                else if (code >= 95 && code <= 99) desc = 'Stormy';
+                                else desc = 'Cloudy';
+                            }
+                            // time of day
+                            let tod = null;
+                            const lt = last.local_time || last.datetime || null;
+                            if (lt) {
+                                try { const d = new Date(lt); const h = d.getHours(); if (h < 6) tod = 'Night'; else if (h < 12) tod = 'Morning'; else if (h < 17) tod = 'Afternoon'; else if (h < 20) tod = 'Evening'; else tod = 'Night'; } catch (e) { tod = null; }
+                            }
+                            const modeText = (desc && tod) ? `${desc} · ${tod}` : (desc || tod || '--');
+                            if (weatherModeEl) weatherModeEl.textContent = modeText;
+                            if (envWeatherModeEl) envWeatherModeEl.textContent = modeText;
+                        } catch (e) { if (weatherModeEl) weatherModeEl.textContent = '--'; }
+                        if (last.population) {
+                            popEl.textContent = Number(last.population).toLocaleString();
+                            if (popSmallEl) popSmallEl.textContent = Number(last.population).toLocaleString();
+                        }
+                        if (last.pop_year) {
+                            popYearEl.textContent = 'as of ' + last.pop_year;
+                        }
+                        if (last.traffic) {
+                            trafficEl.textContent = last.traffic;
+                        }
+                        // pressure/humidity/wind may be present if fetcher provides them
+                        if (pressureEl) pressureEl.textContent = last.pressure ? `${last.pressure} hPa` : '-- hPa';
+                        if (humidityEl) humidityEl.textContent = last.humidity ? `${last.humidity} %` : '-- %';
+                        if (windEl) {
+                            let wtxt = '--';
+                            if (last.wind_speed) wtxt = `${last.wind_speed} m/s`;
+                            if (last.wind_dir) wtxt += last.wind_dir ? ` ${last.wind_dir}°` : '';
+                            windEl.textContent = wtxt;
+                        }
+                        if (timeSmallEl) {
+                            // prefer local_time or datetime
+                            const l = last.local_time || last.datetime;
+                            if (l) {
+                                try { const dt = new Date(l); timeSmallEl.textContent = `${dt.getHours().toString().padStart(2, '0')}:${dt.getMinutes().toString().padStart(2, '0')}`; } catch (e) { timeSmallEl.textContent = l; }
+                            }
+                        }
+                    }
+
+                    if (js.last_updated) {
+                        const lu = new Date(js.last_updated * 1000);
+                        lastEl.textContent = lu.toLocaleString();
+                    } else {
+                        lastEl.textContent = new Date().toLocaleString();
+                    }
+
+                    // draw sparkline from samples (if renderer present)
+                    try {
+                        // sparkline removed
+                    } catch (e) { /* ignore drawing errors */ }
+                } catch (e) {
+                    console.warn('kpi cache fetch failed', e);
+                }
+            }
+
+            // run on load and every minute
+            fetchFromCache();
+            setInterval(fetchFromCache, TI);
+
+            // --- Air Quality: compute EPA AQI from PM2.5 and refresh every minute (TI) ---
+            function pm25ToAQI(pm) {
+                if (pm === null || pm === undefined || isNaN(pm)) return null;
+                const c = Number(pm);
+                // EPA breakpoints for PM2.5 (µg/m3)
+                const bps = [
+                    { clow: 0.0, chigh: 12.0, ilow: 0, ihigh: 50, label: 'Good', color: '#2ecc71' },
+                    { clow: 12.1, chigh: 35.4, ilow: 51, ihigh: 100, label: 'Moderate', color: '#f1c40f' },
+                    { clow: 35.5, chigh: 55.4, ilow: 101, ihigh: 150, label: 'Unhealthy SG', color: '#e67e22' },
+                    { clow: 55.5, chigh: 150.4, ilow: 151, ihigh: 200, label: 'Unhealthy', color: '#e74c3c' },
+                    { clow: 150.5, chigh: 250.4, ilow: 201, ihigh: 300, label: 'Very Unhealthy', color: '#8e44ad' },
+                    { clow: 250.5, chigh: 350.4, ilow: 301, ihigh: 400, label: 'Hazardous', color: '#7f1d1d' },
+                    { clow: 350.5, chigh: 500.4, ilow: 401, ihigh: 500, label: 'Hazardous', color: '#7f1d1d' }
+                ];
+                for (let i = 0; i < bps.length; i++) {
+                    const bp = bps[i];
+                    if (c >= bp.clow && c <= bp.chigh) {
+                        // linear interpolation
+                        const aqi = Math.round((bp.ihigh - bp.ilow) / (bp.chigh - bp.clow) * (c - bp.clow) + bp.ilow);
+                        return { aqi: aqi, label: bp.label, color: bp.color };
+                    }
+                }
+                return null;
+            }
+
+            async function fetchAirQuality() {
+                // support both badge+sub UI and compact text UI
+                const badge = document.getElementById('env-aq-badge');
+                const sub = document.getElementById('env-aq-sub');
+                const textEl = document.getElementById('env-aq-text');
+                if (!badge && !textEl) return; // nothing to update
+                try {
+                    const res = await fetch('/api/air_quality', { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('air fetch failed');
+                    const j = await res.json();
+                    const pm = j && (j.pm2_5 || j.pm2_5 === 0 ? j.pm2_5 : (j.pm25 || null));
+                    if (pm === null || pm === undefined) {
+                        if (badge) { badge.textContent = '--'; badge.style.background = '#ddd'; badge.style.color = '#000'; }
+                        if (sub) sub.textContent = (j && j.source) ? j.source : 'no data';
+                        if (textEl) { textEl.textContent = 'AQI: --'; textEl.style.color = ''; }
+                        return;
+                    }
+                    const conv = pm25ToAQI(pm);
+                    if (!conv) {
+                        if (textEl) textEl.textContent = 'AQI: --';
+                        if (badge) badge.textContent = '--';
+                        if (sub) sub.textContent = (j && j.source) ? j.source : '';
+                        return;
+                    }
+                    const aqi = conv.aqi;
+                    const label = conv.label;
+                    const color = conv.color;
+                    if (badge) {
+                        badge.textContent = `${aqi}`;
+                        badge.style.background = color;
+                        badge.style.color = (color === '#f1c40f' || color === '#ddd') ? '#000' : '#fff';
+                        if (sub) sub.textContent = `${label}` + (j && j.source ? ` · ${j.source}` : '');
+                    }
+                    if (textEl) {
+                        textEl.textContent = `AQI: ${aqi} · ${label}`;
+                        textEl.style.color = color;
+                    }
+                } catch (e) {
+                    console.warn('air quality fetch failed', e);
+                    if (badge) badge.textContent = '--';
+                    if (sub) sub.textContent = 'error';
+                    if (textEl) { textEl.textContent = 'AQI: --'; textEl.style.color = ''; }
+                }
+            }
+
+            // initial AQ fetch and periodic refresh aligned with KPI cadence
+            fetchAirQuality();
+            setInterval(fetchAirQuality, TI);
+
+            // Environment card manual Refresh button wiring: triggers KPI cache + AQ refresh
+            (function () {
+                const envBtn = document.getElementById('env-refresh-btn');
+                if (!envBtn) return;
+                envBtn.addEventListener('click', async function () {
+                    const orig = envBtn.textContent;
+                    try {
+                        envBtn.disabled = true;
+                        envBtn.textContent = 'Refreshing...';
+                        await fetchFromCache();
+                        await fetchAirQuality();
+                        envBtn.textContent = 'Updated';
+                        setTimeout(() => { try { envBtn.textContent = orig; } catch (e) { } }, 1200);
+                    } catch (e) {
+                        console.warn('env refresh failed', e);
+                        envBtn.textContent = 'Error';
+                        setTimeout(() => { try { envBtn.textContent = orig; } catch (e) { } }, 1400);
+                    } finally {
+                        envBtn.disabled = false;
+                    }
+                });
+            })();
+
+
+
+            // Poll Now button: triggers server-side poll and refreshes cache
+            (function () {
+                const pollBtn = document.getElementById('kpi-poll-now');
+                const statusEl = document.getElementById('kpi-status');
+
+                function setStatus(txt, tone) {
+                    if (!statusEl) return;
+                    statusEl.textContent = txt || '';
+                    statusEl.style.color = tone === 'ok' ? 'green' : (tone === 'warn' ? 'orange' : 'crimson');
+                    // clear after short delay for ok
+                    if (tone === 'ok') setTimeout(() => { statusEl.textContent = '\u00A0'; statusEl.style.color = 'var(--muted)'; }, 1200);
+                }
+
+
+                if (!pollBtn) return;
+                pollBtn.addEventListener('click', async function () {
+                    try {
+                        pollBtn.disabled = true;
+                        setStatus('Polling...', 'warn');
+                        const res = await fetch('/api/kpi_poll_now', { method: 'POST', credentials: 'same-origin' });
+                        if (!res.ok) {
+                            setStatus('Poll failed', 'err');
+                            console.warn('poll now failed', res.status);
+                            return;
+                        }
+                        // refresh UI from cache and draw sparkline
+                        // do not reset the client-side seconds clock when user clicks Poll Now
+                        await fetchFromCache(true);
+                        // refresh compact Air Quality display as well
+                        try { await fetchAirQuality(); } catch (e) { }
+                        // sparkline removed
+                        setStatus('Updated', 'ok');
+                    } catch (e) {
+                        console.warn('poll now error', e);
+                        setStatus('Error', 'err');
+                    } finally {
+                        pollBtn.disabled = false;
+                    }
+                });
+
+                // no sparkline renderer
+            })();
+        })();
+    </script>
+
+
+
+
+    <!-- Weather by Month card (placed below Predict Across All Areas) -->
+    <div class="card">
+        <div class="card-header">
+            <h3>☀️ Weather by Month</h3>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+
+                <select id="weather-year"
+                    style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid var(--border);">
+                    {% if available_years and available_years|length > 0 %}
+                    {% for y in available_years %}
+                    <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                    {% else %}
+                    <!-- Provide sensible defaults if no historical years available -->
+                    {% for y in [2023,2024,2025] %}
+                    <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            <div class="form-actions" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
+                <button id="weather-predict" class="btn btn-primary" type="button" style="flex:1">Predict</button>
+            </div>
+
+
+        </div>
+    </div>
+
+    {% if session.get('role') == 'admin' %}
+    {{ render_predict(available_years, future_years) }}
+    {% else %}
+    {{ render_compare(zones) }}
+    {% endif %}
+
+    <!-- Inline Top-10 Predictions Chart (populated after clicking Predict) -->
+    <div id="global-predict-chart-card" class="card" style="display:none;">
+        <div class="card-header">
+            <h3>Top 10 Zones — Prediction</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="globalPredictChart" style="width:100%;height:280px;"></canvas>
+        </div>
+    </div>
+
+    {% if role == 'admin' %}
+    <!-- Reports & Exports box (admin only) -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📄 Reports & Exports</h3>
+        </div>
+        <div class="card-body">
+
+            <div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.5rem;">
+                <label for="report-year" style="font-size:0.9rem;margin-bottom:4px;">Select year</label>
+                <select id="report-year" style="padding:0.6rem;border-radius:6px;border:1px solid var(--border);">
+                    {% if available_years and available_years|length > 0 %}
+                    {% for y in available_years %}
+                    <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                    {% else %}
+                    <option value="">No data</option>
+                    {% endif %}
+                </select>
+
+                <div style="display:flex;gap:0.5rem;">
+                    <button id="btn-urban" class="btn btn-accent" style="flex:1" type="button">⬇ Urban Report
+                        (PDF)</button>
+                </div>
+
+                <div style="display:flex;gap:0.5rem;">
+                    <button id="btn-csv" class="btn btn-outline" style="flex:1" type="button">CSV</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Zones Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🛠 Manage Zones</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                <a href="{{ url_for('admin_zones') }}#editor-card" class="btn btn-primary" style="width: 100%;">Add
+                    Zone</a>
+                <a href="{{ url_for('admin_zones') }}#editor-card" class="btn btn-secondary" style="width: 100%;">Update
+                    Zone</a>
+                <a href="{{ url_for('admin_zones') }}#search-card" class="btn btn-outline"
+                    style="width: 100%; color: var(--danger); border-color: var(--danger);">Delete Zone</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+
+    {% if role == 'user' %}
+    <div class="card main-card">
+        <div class="card-header">
+            <h3>📩 I'm Interested — Get Help Finding a Place</h3>
+            <p class="muted" style="margin:0;font-size:0.85rem;">Share your contact and area of interest; a broker or
+                admin can follow up.</p>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('submit_interest') }}" method="POST" class="grid-form">
+                <div class="form-group">
+                    <label for="iname">Full name</label>
+                    <input id="iname" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="iemail">Email (Gmail preferred)</label>
+                    <input id="iemail" name="email" type="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="iphone">Phone</label>
+                    <input id="iphone" name="phone" type="tel" required>
+                </div>
+                <div class="form-group">
+                    <label for="iarea">Area / Zone of interest</label>
+                    <select id="iarea" name="area" required>
+                        <option value="">Select area</option>
+                        {% for z in zones %}
+                        <option value="{{ z }}">{{ z }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full"><label for="imessage">Optional message</label><input id="imessage"
+                        name="message"></div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Submit Interest</button></div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    // Reports wiring: use selected year to build download URLs
+    (function () {
+        const yearSel = document.getElementById('report-year');
+        const btnUrban = document.getElementById('btn-urban');
+        const btnCsv = document.getElementById('btn-csv');
+
+        // Base URLs with placeholder year (0) — we'll replace the final segment with chosen year
+        const baseUrban = '{{ url_for("download_report", report_type="urban", year=0) }}';
+        const baseAnalytics = '{{ url_for("download_analytics", year=0) }}';
+
+        function buildUrl(base, year) {
+            if (!year) return null;
+            const idx = base.lastIndexOf('/');
+            if (idx === -1) return base;
+            return base.substring(0, idx + 1) + year;
+        }
+
+        function ensureYear() {
+            if (!yearSel) return null;
+            const y = yearSel.value;
+            if (!y) { alert('No year selected or no data available.'); return null; }
+            return y;
+        }
+
+        if (btnUrban) {
+            btnUrban.addEventListener('click', function () {
+                const y = ensureYear(); if (!y) return;
+                const url = buildUrl(baseUrban, y);
+                window.location = url;
+            });
+        }
+
+        if (btnCsv) {
+            btnCsv.addEventListener('click', function () {
+                const y = ensureYear(); if (!y) return;
+                const url = buildUrl(baseAnalytics, y) + '?format=csv';
+                window.location = url;
+            });
+        }
+
+
+    })();
+</script>
+<script>
+    // If the  opened with ?zone=<name>, pre-select that zone in dropdowns and scroll to the Analysis card
+    (function () {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const z = params.get('zone');
+            if (!z) return;
+            // list of select IDs to try to set
+            const selectIds = ['zone', 'zone-map-select', 'traffic-zone-select', 'iarea', 'zone1', 'zone2'];
+            selectIds.forEach(id => {
+                const el = document.getElementById(id);
+                // find an option that case-insensitively matches
+                for (let i = 0; i < el.options.length; i++) {
+                    if (el.options[i].value && el.options[i].value.toLowerCase() === z.toLowerCase()) {
+                        el.selectedIndex = i; break;
+                    }
+                }
+            });
+
+            // scroll to main analysis card and focus the Run Analysis button
+            const mainCard = document.querySelector('.main-card');
+            if (mainCard) { mainCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        } catch (e) { console.warn('zone preselect failed', e); }
+    })();
+
+    // Global predict now redirects to a full-page results table
+    (function () {
+        const btn = document.getElementById('global-predict');
+        const metricSel = document.getElementById('global-metric');
+        const yearSel = document.getElementById('global-year');
+        if (!btn) return;
+        // On click, navigate to the full results page (table + chart)
+        btn.addEventListener('click', function () {
+            const metric = metricSel.value;
+            const year = yearSel.value;
+            if (!metric) { alert('Select a metric first'); return; }
+            const base = '{{ url_for("predict_all_results") }}';
+            let params = [];
+            params.push('metric=' + encodeURIComponent(metric));
+            if (year) params.push('year=' + encodeURIComponent(year));
+            const url = base + (params.length ? ('?' + params.join('&')) : '');
+            // navigate to full-page results (table will appear first, chart is on that page)
+            window.location = url;
+        });
+    })();
+</script>
+<script>
+    // Weather button: navigate to weather_results page with selected year
+    (function () {
+        const btn = document.getElementById('weather-predict');
+        const sel = document.getElementById('weather-year');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            const y = sel && sel.value;
+            if (!y) { alert('Please select a year to view weather.'); return; }
+            const base = '{{ url_for("weather_results") }}';
+            window.location = base + '?year=' + encodeURIComponent(y);
+        });
+    })();
+</script>
+<script>
+    // Focus tf the dashboard when the page is opened so keyboard users land at the hero
+    (function () {
+        try {
+            window.addEventListener('load', function () {
+                const hero = document.querySelector('.section-header.dashboard-hero');
+                if (!hero) return;
+                // make it focusable for assistive tech if not already
+                if (!hero.hasAttribute('tabindex')) hero.setAttribute('tabindex', '-1');
+                // ensure we're at the top of the page, then move focus
+                try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
+                try { hero.focus({ preventScroll: true }); } catch (e) { hero.focus(); }
+            });
+        } catch (e) { console.warn('dashboard top focus failed', e); }
+    })();
+</script>
+<script>
+    // Air Quaisfaction indicator: fetch /api/air_quality and compute a category from PM2.5
+    (function () { /* air-quality removed per user request */ /* } */ })();
+</script>
+{% endblock %}

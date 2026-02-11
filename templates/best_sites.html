@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard-hero"
+    style="margin-bottom:2rem; padding: 2.5rem; text-align: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--surface-border); box-shadow: var(--shadow-md);">
+    <div class="hero-inner">
+        <h1
+            style="font-size: 2.5rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+            {% if selected_mode == 'analyze_industry' %}
+            Top Industrial Candidate Sites
+            {% elif selected_mode == 'analyze_smart_city' %}
+            Top Smart City (Residential) Candidate Sites
+            {% else %}
+            Best Candidate Sites
+            {% endif %}
+        </h1>
+        <p class="lead" style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+            Top recommended zones based on latest urban data.
+        </p>
+        <div style="margin-top:1.5rem;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="display:inline-flex; width:auto;">←
+                Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid" style="width: 75vw; margin-left: 50%; transform: translateX(-50%); padding-bottom: 3rem;">
+    {% if selected_mode != 'analyze_industry' %}
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+            <h3>🏠 Best for Homes</h3>
+        </div>
+        <div class="card-body">
+            {% if residential and residential|length > 0 %}
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;">
+                {% for site in residential %}
+                <div class="card inner-card"
+                    style="padding:1.5rem; border:1px solid var(--border); box-shadow:none; background:rgba(255,255,255,0.5);">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+                        <h4 style="margin:0; font-size:1.2rem;">{{ site.zone }}</h4>
+                        <span class="pill" style="background:var(--success-bg); color:var(--success);">{{ site.score
+                            }}</span>
+                    </div>
+                    <p class="muted" style="font-size:0.9rem; margin-bottom:1rem;">
+                        <strong>USI:</strong> {{ site.usi }} • <strong>Pop:</strong> {{ site.population }}
+                    </p>
+                    <ul
+                        style="margin:0 0 1rem 1.2rem; padding:0; list-style:disc; font-size:0.95rem; color:var(--text-muted);">
+                        <li>Green Cover: <strong>{{ site.green_area }}%</strong></li>
+                        <li>Air Quality (PM2.5): <strong>{{ site.pm25 }}</strong></li>
+                        <li>Water Density: <strong>{{ site.water_density }}</strong></li>
+                    </ul>
+                    <div style="display:flex; gap:0.5rem;">
+                        <a href="{{ url_for('view_map', zone=site.zone) }}" class="btn btn-outline"
+                            style="flex:1; justify-content:center;">View Map</a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary"
+                            style="flex:1; justify-content:center;">Analyze</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+                <p>No residential candidates found matching criteria.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if selected_mode != 'analyze_smart_city' %}
+    <div class="card">
+        <div class="card-header">
+            <h3>🏭 Best for Industry</h3>
+        </div>
+        <div class="card-body">
+            {% if industrial and industrial|length > 0 %}
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;">
+                {% for site in industrial %}
+                <div class="card inner-card"
+                    style="padding:1.5rem; border:1px solid var(--border); box-shadow:none; background:rgba(255,255,255,0.5);">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+                        <h4 style="margin:0; font-size:1.2rem;">{{ site.zone }}</h4>
+                        <span class="pill" style="background:#e0e7ff; color:#4338ca;">{{ site.score }}</span>
+                    </div>
+                    <p class="muted" style="font-size:0.9rem; margin-bottom:1rem;">
+                        <strong>USI:</strong> {{ site.usi }} • <strong>Pop:</strong> {{ site.population }}
+                    </p>
+                    <ul
+                        style="margin:0 0 1rem 1.2rem; padding:0; list-style:disc; font-size:0.95rem; color:var(--text-muted);">
+                        <li>Water Density: <strong>{{ site.water_density }}</strong></li>
+                        <li>Green Cover: <strong>{{ site.green_area }}%</strong></li>
+                        <li>Air Quality (PM2.5): <strong>{{ site.pm25 }}</strong></li>
+                    </ul>
+                    <div style="display:flex; gap:0.5rem;">
+                        <a href="{{ url_for('view_map', zone=site.zone) }}" class="btn btn-outline"
+                            style="flex:1; justify-content:center;">View Map</a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary"
+                            style="flex:1; justify-content:center;">Analyze</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+                <p>No industrial candidates found matching criteria.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

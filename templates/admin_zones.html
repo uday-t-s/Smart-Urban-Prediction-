@@ -1,0 +1,240 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard-hero"
+    style="margin-bottom:2rem; padding: 2.5rem; text-align: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--surface-border); box-shadow: var(--shadow-md);">
+    <div class="hero-inner">
+        <h1
+            style="font-size: 2.5rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">
+            Manage Zone Data
+        </h1>
+        <p class="lead" style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+            Filter, edit, or remove specific data records.
+        </p>
+        <div style="margin-top:1.5rem;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="display:inline-flex; width:auto;">←
+                Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div style="width: 75vw; margin-left: 50%; transform: translateX(-50%); padding-bottom: 3rem;">
+
+    <!-- 1. RECORD EDITOR (Moved to Top) -->
+    <div class="card" id="editor-card" style="margin-bottom: 2rem; border-color: var(--primary);">
+        <div class="card-header" style="background: transparent; padding-bottom: 0.5rem;">
+            <h3>📝 Record Editor (Add New / Update Selected)</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_zones') }}" class="data-form">
+                <input type="hidden" name="action" value="save_data">
+                <!-- Identification fields for UPDATE, empty for ADD -->
+                <input type="hidden" name="original_zone" id="original_zone">
+                <input type="hidden" name="original_year" id="original_year">
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                    <div class="form-group">
+                        <label>Zone Name</label>
+                        <input type="text" name="zone" id="input_zone" class="form-control" required
+                            list="zone_search_list" placeholder="e.g. Indiranagar"
+                            value="{{ search_zone if search_zone else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" name="year" id="input_year" class="form-control" required
+                            placeholder="e.g. 2024" value="{{ search_year if search_year else '' }}" min="2000"
+                            max="2050">
+                    </div>
+                    <div class="form-group">
+                        <label>Population</label>
+                        <input type="number" name="population" id="input_population" class="form-control" required
+                            value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>PM2.5</label>
+                        <input type="number" step="0.1" name="pm25" id="input_pm25" class="form-control" required
+                            value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Water Pollution</label>
+                        <input type="number" step="0.1" name="water_pollution" id="input_water_pollution"
+                            class="form-control" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Water Density</label>
+                        <input type="number" step="0.01" name="water_density" id="input_water_density"
+                            class="form-control" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Green Area (%)</label>
+                        <input type="number" step="0.1" name="green_area" id="input_green_area" class="form-control"
+                            required value="0">
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">💾 Save Record</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Clear / New</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. SEARCH / FILTER CARD -->
+    <div class="card" id="search-card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+            <h3>🔍 Find Existing Records</h3>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin_zones') }}"
+                style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; justify-content: center;">
+                <div class="form-group" style="width: 400px; max-width: 100%;">
+                    <label>Select Zone</label>
+                    <input id="search_zone_input" list="zone_search_list" name="search_zone" class="form-control"
+                        placeholder="Type or select zone..." value="{{ search_zone if search_zone else '' }}" required>
+                    <datalist id="zone_search_list">
+                        {% for z in unique_zones %}
+                        <option value="{{ z }}"></option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="form-group" style="width: 150px;">
+                    <label>Year (Optional)</label>
+                    <input type="number" name="search_year" class="form-control" placeholder="All years"
+                        value="{{ search_year if search_year else '' }}" min="2000" max="2050">
+                </div>
+                <div class="form-actions" style="margin-bottom: 1.5rem;">
+                    <button type="submit" class="btn btn-outline"
+                        style="border-color: var(--primary); color: var(--primary);">Search Records</button>
+                    {% if search_zone %}
+                    <a href="{{ url_for('admin_zones') }}" class="btn btn-outline">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. DATA TABLE (Bottom) -->
+    {% if all_data %}
+    <div class="card" style="margin-bottom: 2rem; animation: fadeIn 0.4s ease-out;">
+        <div class="card-header">
+            <h3>📂 Search Results ({{ all_data|length }})</h3>
+        </div>
+        <div class="card-body">
+            <div style="overflow-x: auto;">
+                <table class="table" style="width:100%; border-collapse: collapse;">
+                    <thead style="background:var(--surface); border-bottom:1px solid var(--border);">
+                        <tr>
+                            <th style="padding:1rem; text-align:left;">Zone</th>
+                            <th style="padding:1rem; text-align:left;">Year</th>
+                            <th style="padding:1rem; text-align:right;">Pop</th>
+                            <th style="padding:1rem; text-align:right;">PM2.5</th>
+                            <th style="padding:1rem; text-align:right;">Water Pol</th>
+                            <th style="padding:1rem; text-align:right;">Water Den</th>
+                            <th style="padding:1rem; text-align:right;">Green Area</th>
+                            <th style="padding:1rem; text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in all_data %}
+                        <tr style="border-bottom:1px solid var(--border);">
+                            <td style="padding:1rem; font-weight:500;">{{ row.zone }}</td>
+                            <td style="padding:1rem;">{{ row.year }}</td>
+                            <td style="padding:1rem; text-align:right;">{{ row.population }}</td>
+                            <td style="padding:1rem; text-align:right;">{{ row.pm25 }}</td>
+                            <td style="padding:1rem; text-align:right;">{{ row.water_pollution }}</td>
+                            <td style="padding:1rem; text-align:right;">{{ row.water_density }}</td>
+                            <td style="padding:1rem; text-align:right;">{{ row.green_area }}%</td>
+                            <td style="padding:1rem; text-align:center;">
+                                <div style="display:flex; justify-content:center; gap:0.5rem;">
+                                    <button class="btn btn-outline" style="padding:0.4rem 0.8rem;"
+                                        onclick='editRow({{ row|tojson }})'>✏️ Edit</button>
+
+                                    <form method="POST" action="{{ url_for('admin_zones') }}" style="display:inline;"
+                                        onsubmit="return confirm('Delete this record?');">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="zone" value="{{ row.zone }}">
+                                        <input type="hidden" name="year" value="{{ row.year }}">
+                                        <button type="submit" class="btn btn-outline"
+                                            style="padding:0.4rem 0.8rem; color:var(--danger); border-color:var(--danger);">🗑️
+                                            Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% elif search_zone %}
+    <div class="card" style="margin-bottom: 2rem; text-align: center; padding: 2rem;">
+        <p class="text-muted">No records found for Zone "<strong>{{ search_zone }}</strong>" {% if search_year %}in Year
+            <strong>{{ search_year }}</strong>{% endif %}.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function editRow(data) {
+        // Scroll to editor
+        document.getElementById('editor-card').scrollIntoView({ behavior: 'smooth' });
+
+        // Fill inputs
+        document.getElementById('input_zone').value = data.zone;
+        document.getElementById('input_year').value = data.year;
+        document.getElementById('input_population').value = data.population;
+        document.getElementById('input_pm25').value = data.pm25;
+        document.getElementById('input_water_pollution').value = data.water_pollution;
+        document.getElementById('input_water_density').value = data.water_density;
+        document.getElementById('input_green_area').value = data.green_area;
+
+        // Set hidden fields for identification
+        document.getElementById('original_zone').value = data.zone;
+        document.getElementById('original_year').value = data.year;
+    }
+
+    function resetForm() {
+        document.querySelector('.data-form').reset();
+        document.getElementById('original_zone').value = '';
+        document.getElementById('original_year').value = '';
+    }
+
+    // Auto-focus based on hash
+    document.addEventListener('DOMContentLoaded', function () {
+        const hash = window.location.hash;
+        if (hash === '#editor-card') {
+            const input = document.getElementById('input_zone');
+            if (input) {
+                setTimeout(() => {
+                    input.focus();
+                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+        } else if (hash === '#search-card') {
+            const input = document.getElementById('search_zone_input');
+            if (input) {
+                setTimeout(() => {
+                    input.focus();
+                    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+        }
+    });
+</script>
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
