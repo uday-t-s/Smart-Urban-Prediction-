@@ -6,3 +6,4 @@ folium
 fpdf
 XlsxWriter
 werkzeug
+gunicorn
